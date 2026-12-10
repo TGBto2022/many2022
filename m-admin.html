@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>门店通商家端 · 盈熠堂</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #eaf1fb; color: #1f2533; }
+  /* 手机壳容器 */
+  #app { max-width: 430px; margin: 0 auto; min-height: 100vh; background: linear-gradient(180deg, #dce9ff 0%, #eef3fb 18%, #eef3fb 100%); position: relative; overflow-x: hidden; }
+  .topbar { height: 88px; padding: 38px 16px 0; display: flex; align-items: center; justify-content: space-between; color: #fff; }
+  .topbar .preview { font-size: 13px; background: rgba(255,255,255,.25); padding: 5px 12px; border-radius: 16px; }
+  .topbar .title { font-size: 17px; font-weight: 600; }
+  .topbar .capsule { display: flex; gap: 6px; }
+  .topbar .capsule span { width: 18px; height: 18px; border-radius: 50%; background: rgba(255,255,255,.85); color: #3a7afe; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .page { display: none; padding: 0 12px 96px; }
+  .page.active { display: block; }
+  .card { background: #fff; border-radius: 14px; padding: 14px; margin: 12px 0; box-shadow: 0 2px 10px rgba(60,120,250,.06); }
+  /* 店铺信息 */
+  .shop { display: flex; align-items: center; gap: 12px; }
+  .shop .logo { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg,#ffb14e,#ff7e5f); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; }
+  .shop .name { font-size: 18px; font-weight: 700; }
+  .shop .tag { font-size: 11px; color: #8a5cff; background: #f0e9ff; padding: 2px 8px; border-radius: 8px; margin-left: 6px; }
+  .shop .sub { font-size: 12px; color: #9aa3b2; margin-top: 4px; }
+  .shop .links { margin-left: auto; text-align: right; font-size: 12px; color: #3a7afe; }
+  /* 经营数据 */
+  .metrics { display: flex; text-align: center; }
+  .metrics .m { flex: 1; }
+  .metrics .v { font-size: 20px; font-weight: 700; color: #1f2533; }
+  .metrics .v small { font-size: 12px; font-weight: 400; }
+  .metrics .k { font-size: 12px; color: #9aa3b2; margin-top: 4px; }
+  .metrics .m + .m { border-left: 1px solid #f0f2f7; }
+  /* 宫格 */
+  .grid4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+  .grid4 .g { background: #fff; border-radius: 12px; padding: 12px 4px; text-align: center; box-shadow: 0 2px 10px rgba(60,120,250,.06); }
+  .grid4 .g .ic { font-size: 24px; }
+  .grid4 .g .t { font-size: 12px; margin-top: 6px; color: #4a5568; }
+  .grid4 .g .d { font-size: 10px; color: #b3bac6; margin-top: 2px; }
+  /* AI 横条 */
+  .ai-bar { display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg,#eaf0ff,#f5f0ff); border-radius: 12px; padding: 12px; }
+  .ai-bar .bot { width: 34px; height: 34px; border-radius: 50%; background: #3a7afe; color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .ai-bar .txt { font-size: 13px; color: #3a4a66; flex: 1; }
+  .ai-bar .go { color: #3a7afe; font-size: 18px; }
+  /* 待办 */
+  .todo { display: flex; align-items: center; justify-content: space-between; }
+  .todo .big { font-size: 22px; font-weight: 700; color: #ff7e5f; }
+  /* 常用功能 */
+  .acts { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px 6px; }
+  .acts .a { text-align: center; font-size: 11px; color: #4a5568; }
+  .acts .a .ic { width: 42px; height: 42px; margin: 0 auto 5px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; color:#fff; }
+  /* 搜索/筛选 */
+  .searchbar { display: flex; gap: 8px; align-items: center; margin: 12px 0; }
+  .searchbar input { flex: 1; border: none; background: #fff; border-radius: 20px; padding: 10px 14px; font-size: 13px; outline: none; box-shadow: 0 2px 8px rgba(60,120,250,.06); }
+  .searchbar .fbtn { background: #fff; border-radius: 20px; padding: 10px 14px; font-size: 13px; color: #3a7afe; box-shadow: 0 2px 8px rgba(60,120,250,.06); }
+  .tabs { display: flex; gap: 16px; font-size: 14px; color: #9aa3b2; border-bottom: 1px solid #eef; margin: 8px 0; overflow-x: auto; }
+  .tabs .t { padding: 8px 0; white-space: nowrap; }
+  .tabs .t.on { color: #3a7afe; font-weight: 600; border-bottom: 2px solid #3a7afe; }
+  /* 会员列表 */
+  .mcard { display: flex; align-items: center; gap: 10px; padding: 12px 4px; border-bottom: 1px solid #f4f6fb; }
+  .mcard .av { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; font-weight: 600; }
+  .av.m { background: #3a7afe; } .av.f { background: #ff7e9d; } .av.x { background: #b3bac6; }
+  .mcard .info { flex: 1; min-width: 0; }
+  .mcard .nm { font-size: 15px; font-weight: 600; }
+  .mcard .nm .lv { font-size: 10px; color: #8a5cff; background: #f0e9ff; padding: 1px 6px; border-radius: 6px; margin-left: 6px; font-weight: 400; }
+  .mcard .meta { font-size: 12px; color: #9aa3b2; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mcard .rig { text-align: right; font-size: 12px; }
+  .mcard .bal { color: #ff7e5f; font-weight: 600; }
+  /* 底部导航 */
+  .tabbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; height: 64px; background: #fff; display: flex; align-items: center; box-shadow: 0 -2px 12px rgba(0,0,0,.06); z-index: 30; }
+  .tabbar .ti { flex: 1; text-align: center; font-size: 11px; color: #9aa3b2; }
+  .tabbar .ti.on { color: #3a7afe; font-weight: 600; }
+  .tabbar .ti .ic { font-size: 20px; display: block; margin-bottom: 2px; }
+  .tabbar .ti.mid { position: relative; }
+  .tabbar .ti.mid .bot { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg,#3a7afe,#6f8bff); color: #fff; font-size: 24px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(58,122,254,.5); }
+  /* 弹层/表单 */
+  .mask { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50; display: none; }
+  .mask.on { display: block; }
+  .sheet { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 430px; background: #fff; border-radius: 18px 18px 0 0; z-index: 60; padding: 18px 16px 28px; max-height: 86vh; overflow-y: auto; }
+  .sheet h3 { margin: 0 0 14px; font-size: 17px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; color: #6b7488; margin-bottom: 6px; }
+  .field label .req { color: #ff5a5a; }
+  .field input, .field select, .field textarea { width: 100%; border: 1px solid #e6eaf2; border-radius: 10px; padding: 11px 12px; font-size: 14px; outline: none; background: #fafbfe; }
+  .field textarea { min-height: 70px; resize: vertical; }
+  .seg { display: flex; gap: 8px; }
+  .seg .s { flex: 1; text-align: center; padding: 9px; border: 1px solid #e6eaf2; border-radius: 10px; font-size: 14px; background: #fafbfe; }
+  .seg .s.on { border-color: #3a7afe; color: #3a7afe; background: #eef3ff; font-weight: 600; }
+  .btn { width: 100%; border: none; border-radius: 24px; padding: 13px; font-size: 16px; font-weight: 600; color: #fff; background: linear-gradient(135deg,#3a7afe,#5b8bff); }
+  .btn:disabled { opacity: .5; }
+  .btn.ghost { background: #fff; color: #3a7afe; border: 1px solid #3a7afe; }
+  .btn.sm { width: auto; padding: 8px 16px; font-size: 13px; border-radius: 18px; }
+  /* 登录 */
+  #login { position: fixed; inset: 0; max-width: 430px; margin: 0 auto; background: linear-gradient(160deg,#3a7afe,#6f8bff); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; z-index: 100; }
+  #login .logo2 { width: 72px; height: 72px; border-radius: 18px; background: rgba(255,255,255,.2); color:#fff; display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:700; margin-bottom: 14px; }
+  #login h2 { color:#fff; margin: 0 0 28px; font-weight: 600; }
+  #login .box { width: 100%; max-width: 320px; }
+  #login input { width: 100%; border: none; border-radius: 12px; padding: 14px; font-size: 15px; margin-bottom: 12px; outline: none; }
+  #login .err { color: #ffe08a; font-size: 13px; min-height: 18px; margin-bottom: 8px; text-align: center; }
+  .empty { text-align: center; color: #b3bac6; font-size: 13px; padding: 30px 0; }
+  .badge { display:inline-block; font-size:10px; padding:1px 7px; border-radius:6px; background:#fff0e6; color:#ff7e5f; }
+  .badge.b { background:#eaf0ff; color:#3a7afe; }
+  .logitem { padding: 10px 0; border-bottom: 1px solid #f4f6fb; }
+  .logitem .t1 { font-size: 14px; font-weight: 600; }
+  .logitem .t2 { font-size: 12px; color: #9aa3b2; margin-top: 3px; }
+  .row { display:flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #f4f6fb; font-size: 14px; }
+  .row .k { color: #6b7488; } .row .v { font-weight: 600; }
+  .closeX { position: absolute; right: 16px; top: 16px; font-size: 22px; color: #9aa3b2; }
+  /* 宽屏（平板/电脑）看手机后台时，弹层跟着放大，手机上仍是满宽 */
+  @media(min-width:768px){ .sheet{ max-width:645px; padding:26px 24px 36px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 顶部标题栏（随页面变化） -->
+  <div class="topbar" id="topbar">
+    <div class="preview" onclick="goHome()">‹ 预览店铺</div>
+    <div class="title" id="topTitle">门店通商家端</div>
+    <div class="capsule"><span>···</span><span>○</span></div>
+  </div>
+
+  <!-- 首页 -->
+  <div class="page active" id="p-home">
+    <div class="card shop">
+      <div class="logo">盈</div>
+      <div>
+        <div class="name">盈熠堂<span class="tag">旗舰版</span></div>
+        <div class="sub" id="shopSub">中医养生 · 门店通</div>
+      </div>
+      <div class="links">
+        <div onclick="toast('店铺装修为电脑端功能')">店铺装修 ›</div>
+        <div onclick="toast('店员版为独立端')">去店员版 ›</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:13px;color:#6b7488;margin-bottom:10px;">今日经营概览（真实数据）</div>
+      <div class="metrics" id="homeMetrics"></div>
+    </div>
+
+    <div class="card">
+      <div class="grid4">
+        <div class="g" onclick="switchTab('member'); openAddMember()"><div class="ic">👤</div><div class="t">新增会员</div><div class="d">快速注册</div></div>
+        <div class="g" onclick="switchTab('cashier')"><div class="ic">💰</div><div class="t">开单收银</div><div class="d">轻松收款</div></div>
+        <div class="g" onclick="toast('预约功能规划中')"><div class="ic">📅</div><div class="t">新增预约</div><div class="d">代客预约</div></div>
+        <div class="g" onclick="toast('扫码核销功能规划中')"><div class="ic">✅</div><div class="t">扫码核销</div><div class="d">验码</div></div>
+      </div>
+    </div>
+
+    <div class="card ai-bar" onclick="switchTab('assist')">
+      <div class="bot">🤖</div>
+      <div class="txt">我是 AI 店长助手，来帮您一键录入首个服务</div>
+      <div class="go">›</div>
+    </div>
+
+    <div class="card todo" onclick="switchTab('member')">
+      <div>
+        <div style="font-size:13px;color:#6b7488;">待补货产品</div>
+        <div style="font-size:12px;color:#9aa3b2;margin-top:3px;">库存紧张（≤5）需关注</div>
+      </div>
+      <div class="big" id="lowStock">–</div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;margin-bottom:12px;">常用功能</div>
+      <div class="acts" id="homeActs"></div>
+    </div>
+  </div>
+
+  <!-- 会员 -->
+  <div class="page" id="p-member">
+    <div class="searchbar">
+      <input id="mKw" placeholder="搜索会员名称/手机号/卡号" oninput="debounceSearch()" />
+      <div class="fbtn" onclick="openFilter()">筛选</div>
+    </div>
+    <div class="tabs" id="mTabs">
+      <div class="t on" data-tab="all" onclick="setMTab('all')">全部会员</div>
+      <div class="t" data-tab="mine" onclick="setMTab('mine')">我的会员</div>
+      <div class="t" data-tab="today" onclick="setMTab('today')">今日待到店</div>
+      <div class="t" data-tab="birthday" onclick="setMTab('birthday')">今日生日</div>
+    </div>
+    <div class="card" style="padding:10px 14px;">
+      <span id="mStat" style="font-size:13px;color:#6b7488;"></span>
+      <span style="float:right;font-size:13px;color:#3a7afe;" onclick="openAddMember()">+ 添加会员</span>
+    </div>
+    <div id="mList"></div>
+    <div id="mMore" style="text-align:center;padding:14px;"><span class="btn ghost sm" onclick="loadMembers(true)">加载更多</span></div>
+  </div>
+
+  <!-- 开单收银 -->
+  <div class="page" id="p-cashier">
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;margin-bottom:12px;">开单收银</div>
+      <div class="acts">
+        <div class="a" onclick="toast('点餐下单接入商品库')"><div class="ic" style="background:#ff9f43;">🍽️</div>点餐</div>
+        <div class="a" onclick="openAddMember()"><div class="ic" style="background:#3a7afe;">💳</div>开卡</div>
+        <div class="a" onclick="openRecharge()"><div class="ic" style="background:#2ecc71;">💰</div>充值</div>
+        <div class="a" onclick="openQuickPay()"><div class="ic" style="background:#9b59b6;">⚡</div>快捷收款</div>
+        <div class="a" onclick="openOrders()"><div class="ic" style="background:#1ab6c4;">🧾</div>取单</div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;margin-bottom:12px;">储值管理</div>
+      <div class="acts">
+        <div class="a" onclick="openRecharge()"><div class="ic" style="background:#2ecc71;">💰</div>充值</div>
+        <div class="a" onclick="toast('扣除功能规划中')"><div class="ic" style="background:#e67e22;">➖</div>扣除</div>
+        <div class="a" onclick="openOrders()"><div class="ic" style="background:#1ab6c4;">📜</div>流水</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 店长助手 -->
+  <div class="page" id="p-assist">
+    <div class="card ai-bar" onclick="openServiceLog()">
+      <div class="bot">🤖</div>
+      <div class="txt">AI 店长助手 · 一键录入服务日志</div>
+      <div class="go">›</div>
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px;">服务日志</div>
+      <div id="logList"></div>
+    </div>
+  </div>
+
+  <!-- 营销 -->
+  <div class="page" id="p-mkt">
+    <div class="card" onclick="toast('优惠券配置在电脑端')">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="ic" style="width:46px;height:46px;border-radius:12px;background:#ffd66b;display:flex;align-items:center;justify-content:center;font-size:22px;">🎟️</div>
+        <div style="flex:1;"><div style="font-weight:600;">优惠券 <span class="badge b">商业版</span></div><div style="font-size:12px;color:#9aa3b2;margin-top:3px;">自定义类型和规则，支持多种营销场景</div></div>
+        <div style="color:#cdd3df;">›</div>
+      </div>
+    </div>
+    <div class="card" onclick="toast('进店有礼配置在电脑端')">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="ic" style="width:46px;height:46px;border-radius:12px;background:#ff8fb3;display:flex;align-items:center;justify-content:center;font-size:22px;">🏪</div>
+        <div style="flex:1;"><div style="font-weight:600;">进店有礼 <span class="badge b">商业版</span></div><div style="font-size:12px;color:#9aa3b2;margin-top:3px;">用优惠券礼包刺激新客注册，促进活跃</div></div>
+        <div style="color:#cdd3df;">›</div>
+      </div>
+    </div>
+    <div class="card" onclick="toast('短视频营销配置在电脑端')">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="ic" style="width:46px;height:46px;border-radius:12px;background:#5b8bff;display:flex;align-items:center;justify-content:center;font-size:22px;">🎬</div>
+        <div style="flex:1;"><div style="font-weight:600;">短视频营销 <span class="badge b">旗舰版</span></div><div style="font-size:12px;color:#9aa3b2;margin-top:3px;">短视频互动引流，集赞点赞打造社交裂变</div></div>
+        <div style="color:#cdd3df;">›</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 我 -->
+  <div class="page" id="p-me">
+    <div class="card shop">
+      <div class="logo" id="meAvatar">管</div>
+      <div><div class="name" id="meName">管理员</div><div class="sub" id="meRole">超级管理员</div></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="k">账号</span><span class="v" id="meUser">–</span></div>
+      <div class="row"><span class="k">角色</span><span class="v" id="meRole2">–</span></div>
+      <div class="row"><span class="k">数据归属</span><span class="v">盈熠堂门店</span></div>
+    </div>
+    <div style="padding:0 12px;"><button class="btn ghost" onclick="logout()">退出登录</button></div>
+  </div>
+
+  <!-- 底部导航 -->
+  <div class="tabbar">
+    <div class="ti on" data-nav="home" onclick="switchTab('home')"><span class="ic">🏠</span>首页</div>
+    <div class="ti" data-nav="member" onclick="switchTab('member')"><span class="ic">👥</span>会员</div>
+    <div class="ti mid" data-nav="assist" onclick="switchTab('assist')"><div class="bot">🤖</div></div>
+    <div class="ti" data-nav="mkt" onclick="switchTab('mkt')"><span class="ic">📣</span>营销</div>
+    <div class="ti" data-nav="me" onclick="switchTab('me')"><span class="ic">👤</span>我</div>
+  </div>
+
+  <!-- 弹层：会员详情 -->
+  <div class="mask" id="maskDetail" onclick="closeMask('maskDetail')"></div>
+  <div class="sheet" id="sheetDetail">
+    <div class="closeX" onclick="closeMask('maskDetail')">×</div>
+    <h3 id="dName">会员详情</h3>
+    <div id="dBody"></div>
+  </div>
+
+  <!-- 弹层：添加会员 -->
+  <div class="mask" id="maskAdd" onclick="closeMask('maskAdd')"></div>
+  <div class="sheet" id="sheetAdd">
+    <div class="closeX" onclick="closeMask('maskAdd')">×</div>
+    <h3>添加会员</h3>
+    <div class="field"><label>手机号 <span class="req">*</span></label><input id="aPhone" placeholder="请输入手机号" /></div>
+    <div class="field"><label>姓名</label><input id="aName" placeholder="请输入姓名" /></div>
+    <div class="field"><label>性别</label><div class="seg" id="aGender"><div class="s" data-g="男" onclick="segPick('aGender','男')">男</div><div class="s" data-g="女" onclick="segPick('aGender','女')">女</div></div></div>
+    <div class="field"><label>会员等级</label><select id="aLevel"></select></div>
+    <div class="field"><label>充值余额(元)</label><input id="aBalance" type="number" placeholder="0" /></div>
+    <div class="field"><label>积分</label><input id="aPoints" type="number" placeholder="0" /></div>
+    <div class="field"><label>备注</label><input id="aNote" placeholder="备注（选填）" /></div>
+    <button class="btn" id="aSubmit" onclick="submitAddMember()">保存</button>
+  </div>
+
+  <!-- 弹层：充值 -->
+  <div class="mask" id="maskRecharge" onclick="closeMask('maskRecharge')"></div>
+  <div class="sheet" id="sheetRecharge">
+    <div class="closeX" onclick="closeMask('maskRecharge')">×</div>
+    <h3>会员充值</h3>
+    <div class="field"><label>会员手机号 <span class="req">*</span></label><input id="rPhone" placeholder="输入手机号" oninput="rCheck()" /></div>
+    <div id="rInfo" style="font-size:13px;color:#6b7488;margin-bottom:10px;"></div>
+    <div class="field"><label>充值金额(元) <span class="req">*</span></label><input id="rAmount" type="number" placeholder="请输入充值金额" /></div>
+    <button class="btn" id="rSubmit" disabled onclick="submitRecharge()">确定充值</button>
+  </div>
+
+  <!-- 弹层：快捷收款 / 下单 -->
+  <div class="mask" id="maskPay" onclick="closeMask('maskPay')"></div>
+  <div class="sheet" id="sheetPay">
+    <div class="closeX" onclick="closeMask('maskPay')">×</div>
+    <h3>快捷收款</h3>
+    <div class="field"><label>选择商品</label><input id="pKw" placeholder="搜索商品名称" oninput="debounceP()" /><div id="pProd" style="margin-top:8px;max-height:160px;overflow:auto;"></div></div>
+    <div class="field"><label>数量</label><input id="pQty" type="number" value="1" /></div>
+    <div class="field"><label>会员手机号（选填）</label><input id="pPhone" placeholder="留空则为非会员订单" /></div>
+    <button class="btn" id="pSubmit" onclick="submitPay()">确认收款</button>
+  </div>
+
+  <!-- 弹层：订单列表 -->
+  <div class="mask" id="maskOrders" onclick="closeMask('maskOrders')"></div>
+  <div class="sheet" id="sheetOrders">
+    <div class="closeX" onclick="closeMask('maskOrders')">×</div>
+    <h3>订单 / 取单</h3>
+    <div id="orderList"></div>
+  </div>
+
+  <!-- 弹层：服务日志 -->
+  <div class="mask" id="maskLog" onclick="closeMask('maskLog')"></div>
+  <div class="sheet" id="sheetLog">
+    <div class="closeX" onclick="closeMask('maskLog')">×</div>
+    <h3>新增服务日志</h3>
+    <div class="field"><label>选择服务日志模板</label><select id="lTpl">
+      <option>么么茶下单</option><option>药汤下单</option><option>理疗服务</option><option>成品经方下单</option><option>医保统筹下单</option>
+    </select></div>
+    <div class="field"><label>日志描述 <span class="req">*</span></label><textarea id="lDesc" placeholder="请输入日志描述（最多800字）"></textarea></div>
+    <div class="field"><label>副描述</label><input id="lSub" placeholder="选填" /></div>
+    <div class="field"><label>会员手机号</label><input id="lPhone" placeholder="选填" /></div>
+    <div class="field"><label>地址</label><input id="lAddr" placeholder="选填" /></div>
+    <div class="field"><label>收件人</label><input id="lReceiver" placeholder="选填" /></div>
+    <button class="btn" onclick="submitLog()">保存</button>
+  </div>
+
+  <!-- 弹层：筛选 -->
+  <div class="mask" id="maskFilter" onclick="closeMask('maskFilter')"></div>
+  <div class="sheet" id="sheetFilter">
+    <div class="closeX" onclick="closeMask('maskFilter')">×</div>
+    <h3>筛选会员</h3>
+    <div class="field"><label>会员等级</label><div id="fLevels" style="display:flex;flex-wrap:wrap;gap:8px;"></div></div>
+    <div style="display:flex;gap:10px;margin-top:10px;">
+      <button class="btn ghost" style="flex:1" onclick="applyFilter('')">重置</button>
+      <button class="btn" style="flex:1" onclick="applyFilter()">确定</button>
+    </div>
+  </div>
+
+  <!-- 提示 -->
+  <div class="mask" id="maskToast" style="background:transparent;z-index:80;" onclick="closeMask('maskToast')"></div>
+  <div id="toastBox" style="position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;z-index:90;display:none;max-width:80%;text-align:center;"></div>
+</div>
+
+<!-- 登录页 -->
+<div id="login">
+  <div class="logo2">盈</div>
+  <h2>门店通商家端 · 盈熠堂</h2>
+  <div class="box">
+    <input id="lgUser" placeholder="管理员账号" value="admin" />
+    <input id="lgPwd" type="password" placeholder="密码" value="yyt@2026" />
+    <div class="err" id="lgErr"></div>
+    <button class="btn" style="background:#fff;color:#3a7afe;" onclick="doLogin()">登 录</button>
+  </div>
+</div>
+
+<script>
+/* ============ 基础 ============ */
+const BASE = '';
+let TOKEN = localStorage.getItem('yyt_token') || '';
+let ME = null;
+const LEVELS = ['普通预约','家庭卡会员','次卡会员','理疗卡会员','疗愈卡','美容卡会员','老家庭卡会员','老次卡会员'];
+
+async function api(method, path, body) {
+  const h = { 'Content-Type': 'application/json' };
+  if (TOKEN) h['Authorization'] = 'Bearer ' + TOKEN;
+  const r = await fetch(BASE + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
+  const t = await r.text(); let d; try { d = JSON.parse(t); } catch (e) { d = { raw: t }; }
+  if (r.status === 401) { ME = null; TOKEN=''; localStorage.removeItem('yyt_token'); showLogin(); throw new Error('登录失效'); }
+  return { status: r.status, d };
+}
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function toast(msg){ const b=$('toastBox'); b.textContent=msg; b.style.display='block'; setTimeout(()=>b.style.display='none',1600); }
+function closeMask(id){ $(id).classList.remove('on'); }
+function openMask(id){ $(id).classList.add('on'); }
+function goHome(){ switchTab('home'); }
+
+/* ============ 登录 ============ */
+function showLogin(){ $('login').style.display='flex'; }
+function hideLogin(){ $('login').style.display='none'; }
+async function doLogin(){
+  $('lgErr').textContent='';
+  const username=$('lgUser').value.trim(), password=$('lgPwd').value;
+  if(!username||!password){ $('lgErr').textContent='请输入账号和密码'; return; }
+  try{
+    const {status,d}=await api('POST','/api/auth/login',{username,password});
+    if(status===200 && d.token){ TOKEN=d.token; localStorage.setItem('yyt_token',TOKEN); ME=d.admin; hideLogin(); initApp(); }
+    else $('lgErr').textContent=(d.message||'登录失败');
+  }catch(e){ $('lgErr').textContent='网络错误'; }
+}
+function logout(){ TOKEN=''; ME=null; localStorage.removeItem('yyt_token'); showLogin(); }
+
+/* ============ 导航 ============ */
+const PAGE_MAP = { home:'p-home', member:'p-member', cashier:'p-cashier', assist:'p-assist', mkt:'p-mkt', me:'p-me' };
+const NAV_TITLE = { home:'门店通商家端', member:'会员管理', cashier:'开单收银', assist:'店长助手', mkt:'营销中心', me:'我的' };
+function switchTab(name){
+  Object.keys(PAGE_MAP).forEach(k=>$(PAGE_MAP[k]).classList.remove('active'));
+  $(PAGE_MAP[name]).classList.add('active');
+  document.querySelectorAll('.tabbar .ti').forEach(t=>t.classList.toggle('on', t.dataset.nav===name));
+  $('topTitle').textContent = NAV_TITLE[name] || '门店通商家端';
+  if(name==='home') loadHome();
+  if(name==='member') { loadMembers(false); }
+  if(name==='assist') loadLogs();
+  if(name==='me') loadMe();
+}
+
+/* ============ 首页 ============ */
+async function loadHome(){
+  try{
+    const {d}=await api('GET','/api/overview');
+    const m=d.members, p=d.products, o=d.orders;
+    $('homeMetrics').innerHTML =
+      `<div class="m"><div class="v">${m.total}</div><div class="k">会员总数</div></div>`+
+      `<div class="m"><div class="v">${p.total}</div><div class="k">商品总数</div></div>`+
+      `<div class="m"><div class="v">${o.total}</div><div class="k">订单总数</div></div>`;
+    $('lowStock').textContent = p.lowStock;
+    const acts=[
+      {t:'服务管理',ic:'🛎️',c:'#3a7afe',fn:()=>switchTab('member')},
+      {t:'订单管理',ic:'🧾',c:'#1ab6c4',fn:()=>openOrders()},
+      {t:'产品管理',ic:'📦',c:'#ff9f43',fn:()=>toast('产品管理在电脑端 admin.html')},
+      {t:'会员充值',ic:'💰',c:'#2ecc71',fn:()=>openRecharge()},
+      {t:'会员开卡',ic:'💳',c:'#9b59b6',fn:()=>openAddMember()},
+      {t:'储值管理',ic:'🏦',c:'#e67e22',fn:()=>openRecharge()},
+      {t:'预约管理',ic:'📅',c:'#5b8bff',fn:()=>toast('预约功能规划中')},
+      {t:'开单收银',ic:'💱',c:'#ff7e5f',fn:()=>switchTab('cashier')},
+      {t:'取单',ic:'📋',c:'#16a085',fn:()=>openOrders()},
+      {t:'快捷收款',ic:'⚡',c:'#8e44ad',fn:()=>openQuickPay()},
+      {t:'服务日志',ic:'📝',c:'#3498db',fn:()=>openServiceLog()},
+      {t:'员工业绩',ic:'📊',c:'#e74c3c',fn:()=>toast('员工业绩接入中')}
+    ];
+    $('homeActs').innerHTML = acts.map(a=>`<div class="a" onclick="(${a.fn})()"><div class="ic" style="background:${a.c}">${a.ic}</div>${a.t}</div>`).join('');
+  }catch(e){}
+}
+
+/* ============ 会员 ============ */
+let mPage=1, mKw='', mLevel='', mTab='all', mLoading=false, mDone=false;
+function setMTab(t){ mTab=t; document.querySelectorAll('#mTabs .t').forEach(x=>x.classList.toggle('on',x.dataset.tab===t)); mPage=1; mDone=false; loadMembers(false); }
+function openFilter(){
+  $('fLevels').innerHTML = LEVELS.map(l=>`<span class="badge b" data-l="${l}" style="cursor:pointer;padding:6px 10px;${mLevel===l?'background:#3a7afe;color:#fff;':''}" onclick="pickLevel(this,'${l}')">${l}</span>`).join('');
+  openMask('maskFilter');
+}
+function pickLevel(el,l){ mLevel = (mLevel===l?'':l); document.querySelectorAll('#fLevels .badge').forEach(b=>{const on=b.dataset.l===mLevel; b.style.background=on?'#3a7afe':'#eaf0ff'; b.style.color=on?'#fff':'#3a7afe';}); }
+function applyFilter(l){ if(l!==undefined) mLevel=l; closeMask('maskFilter'); mPage=1; mDone=false; loadMembers(false); }
+let searchTimer=null; function debounceSearch(){ clearTimeout(searchTimer); searchTimer=setTimeout(()=>{ mKw=$('mKw').value.trim(); mPage=1; mDone=false; loadMembers(false); },350); }
+
+async function loadMembers(append){
+  if(mLoading) return; mLoading=true;
+  try{
+    let url=`/api/members?limit=20&page=${mPage}`;
+    if(mKw) url+='&kw='+encodeURIComponent(mKw);
+    if(mLevel) url+='&level='+encodeURIComponent(mLevel);
+    const {d}=await api('GET',url);
+    let list=d.list||[];
+    if(mTab==='today'){ /* 今日待到店：暂无预约数据 */ list=[]; }
+    else if(mTab==='birthday'){ const md=todayMD(); list=list.filter(x=>x.birthday && x.birthday.endsWith(md)); }
+    if(!append) $('mList').innerHTML='';
+    if(list.length===0 && !append){ $('mList').innerHTML='<div class="empty">暂无会员数据</div>'; }
+    $('mList').insertAdjacentHTML('beforeend', list.map(memberItem).join(''));
+    $('mStat').innerHTML = `共 <b style="color:#3a7afe">${d.stats.total}</b> 名会员 · 今日生日 <b>${d.stats.todayBirthday}</b>`;
+    mDone = (mPage*20) >= d.total;
+    $('mMore').style.display = mDone ? 'none' : 'block';
+    mPage++;
+  }catch(e){} finally{ mLoading=false; }
+}
+function memberItem(m){
+  const g = (m.gender==='男')?'m':(m.gender==='女')?'f':'x';
+  const initial = (m.name||'?').slice(0,1);
+  const lv = m.level?`<span class="lv">${esc(m.level)}</span>`:'';
+  const tag = m.tags?`<span class="badge">${esc(m.tags)}</span> `:'';
+  const card = m.cardCount?`<span class="badge b">${m.cardCount}卡项</span>`:'';
+  return `<div class="mcard" onclick="openDetail('${esc(m.phone)}')">
+    <div class="av ${g}">${initial}</div>
+    <div class="info">
+      <div class="nm">${esc(m.name||'未命名')}${lv}</div>
+      <div class="meta">${tag}${esc(m.phone)} · NO.${esc(m.cardNo)} ${card}</div>
+    </div>
+    <div class="rig"><div class="bal">¥${(m.balance||0).toFixed(2)}</div><div style="color:#9aa3b2;">${m.points||0}分</div></div>
+  </div>`;
+}
+async function openDetail(phone){
+  try{
+    const {d}=await api('GET','/api/members/'+encodeURIComponent(phone));
+    const m=d.member;
+    let cardsHtml='';
+    if(m.cards && m.cards.length){ cardsHtml='<div style="font-size:13px;color:#6b7488;margin:10px 0 4px;">卡项明细</div>'+m.cards.map(c=>`<div class="row"><span class="k">${esc(c.name)}</span><span class="v">${esc(c.type)} · 余${c.remain||0} · ${esc(c.expire||'')}</span></div>`).join(''); }
+    $('dName').textContent = m.name||'会员详情';
+    $('dBody').innerHTML =
+      `<div class="row"><span class="k">手机号</span><span class="v">${esc(m.phone)}</span></div>`+
+      `<div class="row"><span class="k">卡号</span><span class="v">NO.${esc(m.cardNo)}</span></div>`+
+      `<div class="row"><span class="k">性别</span><span class="v">${esc(m.gender||'—')}</span></div>`+
+      `<div class="row"><span class="k">等级</span><span class="v">${esc(m.level)}</span></div>`+
+      `<div class="row"><span class="k">余额</span><span class="v" style="color:#ff7e5f;">¥${(m.balance||0).toFixed(2)}</span></div>`+
+      `<div class="row"><span class="k">本金/赠额</span><span class="v">¥${(m.principal||0).toFixed(2)} / ¥${(m.gift||0).toFixed(2)}</span></div>`+
+      `<div class="row"><span class="k">积分</span><span class="v">${m.points||0}</span></div>`+
+      `<div class="row"><span class="k">注册时间</span><span class="v">${esc(m.joinTime||'—')}</span></div>`+
+      (m.note?`<div class="row"><span class="k">备注</span><span class="v">${esc(m.note)}</span></div>`:'')+
+      cardsHtml+
+      `<button class="btn" style="margin-top:14px;" onclick="openRecharge('${esc(m.phone)}')">立即充值</button>`;
+    openMask('maskDetail');
+  }catch(e){ toast('加载失败'); }
+}
+
+/* ============ 添加会员 ============ */
+function openAddMember(){
+  $('aPhone').value=''; $('aName').value=''; $('aBalance').value=''; $('aPoints').value=''; $('aNote').value='';
+  $('aGender').querySelectorAll('.s').forEach(s=>s.classList.remove('on'));
+  const sel=$('aLevel'); sel.innerHTML=LEVELS.map(l=>`<option>${l}</option>`).join('');
+  openMask('maskAdd');
+}
+function segPick(id,v){ $(id).querySelectorAll('.s').forEach(s=>s.classList.toggle('on', s.dataset.g===v)); }
+async function submitAddMember(){
+  const phone=$('aPhone').value.trim();
+  if(!/^\d{6,20}$/.test(phone)){ toast('请填写有效手机号'); return; }
+  const gender=($('aGender').querySelector('.s.on')||{}).dataset?.g || '';
+  const body={ phone, name:$('aName').value.trim(), level:$('aLevel').value, gender,
+    balance:Number($('aBalance').value)||0, points:Number($('aPoints').value)||0, note:$('aNote').value.trim() };
+  try{
+    const {status,d}=await api('POST','/api/members',body);
+    if(status===200){ toast('保存成功'); closeMask('maskAdd'); mPage=1; loadMembers(false); }
+    else toast(d.message||'保存失败');
+  }catch(e){ toast('网络错误'); }
+}
+
+/* ============ 充值 ============ */
+function openRecharge(phone){
+  $('rPhone').value=phone||''; $('rAmount').value=''; $('rInfo').textContent=''; $('rSubmit').disabled=true;
+  openMask('maskRecharge');
+  if(phone) rCheck();
+}
+let rTimer=null;
+function rCheck(){
+  clearTimeout(rTimer); rTimer=setTimeout(async()=>{
+    const ph=$('rPhone').value.trim();
+    if(!/^\d{6,20}$/.test(ph)){ $('rInfo').textContent=''; $('rSubmit').disabled=true; return; }
+    try{ const {d}=await api('GET','/api/members/'+encodeURIComponent(ph)); if(d.member){ $('rInfo').innerHTML=`当前会员：<b>${esc(d.member.name)}</b> · 余额 ¥${(d.member.balance||0).toFixed(2)}`; $('rSubmit').disabled=false; } else { $('rInfo').textContent='未找到该会员'; $('rSubmit').disabled=true; } }catch(e){}
+  },300);
+}
+async function submitRecharge(){
+  const ph=$('rPhone').value.trim(), amt=Number($('rAmount').value);
+  if(!/^\d{6,20}$/.test(ph)){ toast('请填写手机号'); return; }
+  if(!(amt>0)){ toast('请输入充值金额'); return; }
+  try{ const {status,d}=await api('POST','/api/members/'+encodeURIComponent(ph)+'/recharge',{amount:amt});
+    if(status===200){ toast('充值成功，余额 ¥'+(d.balance||0).toFixed(2)); closeMask('maskRecharge'); }
+    else toast(d.message||'充值失败');
+  }catch(e){ toast('网络错误'); }
+}
+
+/* ============ 快捷收款 / 下单 ============ */
+function openQuickPay(){ $('pKw').value=''; $('pProd').innerHTML=''; $('pQty').value='1'; $('pPhone').value=''; openMask('maskPay'); }
+let pTimer=null;
+function debounceP(){ clearTimeout(pTimer); pTimer=setTimeout(searchProduct,300); }
+async function searchProduct(){
+  const kw=$('pKw').value.trim(); if(!kw){ $('pProd').innerHTML=''; return; }
+  try{ const {d}=await api('GET','/api/products?limit=10&kw='+encodeURIComponent(kw));
+    $('pProd').innerHTML = (d.list||[]).map(p=>`<div class="row" style="cursor:pointer" onclick="pickProd('${esc(p.id)}','${esc(p.name)}',${p.price})"><span class="k">${esc(p.name)}</span><span class="v">¥${p.price} · 库存${p.stock}</span></div>`).join('');
+  }catch(e){}
+}
+let pickId='', pickName='', pickPrice=0;
+function pickProd(id,name,price){ pickId=id; pickName=name; pickPrice=price; $('pProd').querySelectorAll('.row').forEach(r=>r.style.background=''); toast('已选：'+name); }
+async function submitPay(){
+  if(!pickId){ toast('请先选择商品'); return; }
+  const qty=Math.max(1,Number($('pQty').value)||1), ph=$('pPhone').value.trim();
+  try{ const {status,d}=await api('POST','/api/orders',{productId:pickId,qty,phone:ph});
+    if(status===200){ toast('收款成功 ¥'+(pickPrice*qty).toFixed(2)); closeMask('maskPay'); pickId=''; }
+    else toast(d.message||'收款失败');
+  }catch(e){ toast('网络错误'); }
+}
+
+/* ============ 订单列表 ============ */
+async function openOrders(){
+  openMask('maskOrders');
+  try{ const {d}=await api('GET','/api/orders?limit=50');
+    const list=d.list||[];
+    $('orderList').innerHTML = list.length? list.map(o=>`<div class="logitem"><div class="t1">${esc(o.product_name||o.product_id)} ×${o.qty} <span style="float:right;color:#ff7e5f;">¥${o.amount}</span></div><div class="t2">${esc(o.order_no)} · ${esc(o.member_name||'非会员')} · ${esc(o.status)} · ${esc(o.created_at)}</div></div>`).join('') : '<div class="empty">暂无订单</div>';
+  }catch(e){ $('orderList').innerHTML='<div class="empty">加载失败</div>'; }
+}
+
+/* ============ 服务日志 ============ */
+async function openServiceLog(){ openMask('maskLog'); }
+async function submitLog(){
+  const template=$('lTpl').value, description=$('lDesc').value.trim();
+  if(!description){ toast('请填写日志描述'); return; }
+  try{ const {status,d}=await api('POST','/api/service-logs',{template,description,sub:$('lSub').value.trim(),phone:$('lPhone').value.trim(),address:$('lAddr').value.trim(),receiver:$('lReceiver').value.trim()});
+    if(status===200){ toast('保存成功'); closeMask('maskLog'); loadLogs(); }
+    else toast(d.message||'保存失败');
+  }catch(e){ toast('网络错误'); }
+}
+async function loadLogs(){
+  try{ const {d}=await api('GET','/api/service-logs?limit=30');
+    const list=d.list||[];
+    $('logList').innerHTML = list.length? list.map(l=>`<div class="logitem"><div class="t1">${esc(l.template)}</div><div class="t2">${esc(l.description)}</div><div class="t2">${esc(l.phone||'')} · ${esc(l.created_at)}</div></div>`).join('') : '<div class="empty">暂无服务日志，点击上方 AI 助手新增</div>';
+  }catch(e){}
+}
+
+/* ============ 我 ============ */
+async function loadMe(){
+  try{ const {d}=await api('GET','/api/auth/me'); ME=d.admin;
+    $('meName').textContent=ME.name||ME.username; $('meUser').textContent=ME.username;
+    $('meRole').textContent=ME.role==='admin'?'超级管理员':(ME.role==='operator'?'运营':'主播');
+    $('meRole2').textContent=ME.role;
+  }catch(e){}
+}
+
+/* ============ 启动 ============ */
+function todayMD(){ const t=new Date(); return ('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2); }
+async function initApp(){ switchTab('home'); }
+(async function boot(){
+  if(!TOKEN){ showLogin(); return; }
+  try{ const {d}=await api('GET','/api/auth/me'); ME=d.admin; hideLogin(); initApp(); }
+  catch(e){ showLogin(); }
+})();
+</script>
+</body>
+</html>

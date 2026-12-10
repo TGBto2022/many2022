@@ -1,0 +1,20 @@
+{
+  "name": "yingyitang-live-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "盈熠堂 · 会员/商品/直播统一后端（零第三方依赖，仅用 Node 内置模块）",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "seed": "node src/seed.js",
+    "reset-admin": "node src/reset-admin.js",
+    "test": "node test/run.js"
+  },
+  "dependencies": {
+    "wechatpay-node-v3": "^2.2.1",
+    "ws": "^8.22.0"
+  }
+}

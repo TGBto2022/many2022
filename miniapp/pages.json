@@ -1,0 +1,74 @@
+{
+  "easycom": {
+    "autoscan": true
+  },
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": { "navigationBarTitleText": "盈熠堂中医养生" }
+    },
+    {
+      "path": "pages/book/book",
+      "style": { "navigationBarTitleText": "预约" }
+    },
+    {
+      "path": "pages/mall/mall",
+      "style": { "navigationBarTitleText": "养生商城" }
+    },
+    {
+      "path": "pages/live/live",
+      "style": { "navigationBarTitleText": "直播" }
+    },
+    {
+      "path": "pages/live/room",
+      "style": { "navigationBarTitleText": "直播间", "navigationStyle": "custom" }
+    },
+    {
+      "path": "pages/me/me",
+      "style": { "navigationBarTitleText": "我的" }
+    },
+    {
+      "path": "pages/product/detail",
+      "style": { "navigationBarTitleText": "商品详情" }
+    },
+    {
+      "path": "pages/me/orders",
+      "style": { "navigationBarTitleText": "我的订单" }
+    },
+    {
+      "path": "pages/me/cards",
+      "style": { "navigationBarTitleText": "我的卡项" }
+    },
+    {
+      "path": "pages/me/coupons",
+      "style": { "navigationBarTitleText": "我的优惠券" }
+    },
+    {
+      "path": "pages/me/logistics",
+      "style": { "navigationBarTitleText": "物流查询" }
+    },
+    {
+      "path": "pages/me/balance",
+      "style": { "navigationBarTitleText": "余额明细" }
+    }
+  ],
+  "tabBar": {
+    "color": "#8a8a8a",
+    "selectedColor": "#8a6d3b",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/book/book", "text": "预约" },
+      { "pagePath": "pages/mall/mall", "text": "商城" },
+      { "pagePath": "pages/live/live", "text": "直播" },
+      { "pagePath": "pages/me/me", "text": "我的" }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "盈熠堂",
+    "navigationBarBackgroundColor": "#f7f4ef",
+    "backgroundColor": "#f7f4ef"
+  }
+}

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>盈熠药房 · 工作台</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6f5;color:#243029;font-size:14px;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 14px 40px;}
+
+  /* 登录 */
+  #login{max-width:360px;margin:80px auto;background:#fff;border-radius:14px;padding:28px 24px;box-shadow:0 8px 30px rgba(30,60,45,.12);}
+  #login h1{font-size:19px;margin-bottom:6px;color:#1f6b45;}
+  #login p{font-size:12.5px;color:#8a9a90;margin-bottom:18px;}
+  #login input{width:100%;padding:11px 13px;border:1px solid #dde5e0;border-radius:9px;font-size:14px;margin-bottom:12px;outline:none;}
+  #login input:focus{border-color:#2f8a5b;}
+  #login button{width:100%;padding:12px;border:none;border-radius:9px;background:#1f6b45;color:#fff;font-size:15px;cursor:pointer;}
+  #login .err{color:#c0392b;font-size:12.5px;margin-top:10px;min-height:16px;}
+
+  /* 顶栏 */
+  .topbar{position:sticky;top:0;z-index:20;background:#1f6b45;color:#fff;padding:12px 0;box-shadow:0 2px 10px rgba(20,60,40,.2);}
+  .topbar .inner{max-width:1080px;margin:0 auto;padding:0 14px;display:flex;align-items:center;gap:12px;}
+  .brand{font-size:16px;font-weight:700;letter-spacing:.5px;}
+  .brand small{font-weight:400;opacity:.75;font-size:12px;margin-left:6px;}
+  .spacer{flex:1;}
+  .bell{position:relative;background:rgba(255,255,255,.16);border:none;color:#fff;border-radius:9px;padding:7px 13px;cursor:pointer;font-size:13px;}
+  .bell b{background:#e74c3c;border-radius:10px;padding:1px 7px;margin-left:6px;font-size:12px;}
+  .bell.ring{animation:ring 1s infinite;}
+  @keyframes ring{0%,100%{background:rgba(231,76,60,.9);}50%{background:rgba(231,76,60,.35);}}
+
+  /* 提示条 */
+  #alertBar{display:none;margin:12px 0;padding:12px 16px;border-radius:10px;background:#fff4e6;border:1px solid #f0c68a;color:#8a5a12;font-size:13.5px;align-items:center;gap:12px;}
+  #alertBar b{color:#c0392b;}
+  #alertBar button{margin-left:auto;background:#c0392b;color:#fff;border:none;border-radius:7px;padding:6px 14px;cursor:pointer;font-size:12.5px;}
+
+  /* Tabs */
+  .tabs{display:flex;gap:8px;margin:14px 0;background:#fff;padding:6px;border-radius:11px;box-shadow:0 2px 8px rgba(30,60,45,.06);}
+  .tabs button{flex:1;padding:11px;border:none;background:transparent;border-radius:8px;font-size:14.5px;color:#5d6f65;cursor:pointer;font-weight:500;}
+  .tabs button.on{background:#1f6b45;color:#fff;}
+
+  .card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(30,60,45,.06);margin-bottom:14px;}
+  .card h3{font-size:15px;margin-bottom:14px;color:#1f6b45;}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row > div{flex:1;min-width:170px;}
+  label.k{display:block;font-size:12px;color:#8a9a90;margin-bottom:5px;}
+  input.f,select.f,textarea.f{width:100%;padding:9px 11px;border:1px solid #dde5e0;border-radius:8px;font-size:13.5px;outline:none;font-family:inherit;}
+  input.f:focus,select.f:focus,textarea.f:focus{border-color:#2f8a5b;}
+  .btn{padding:9px 18px;border:none;border-radius:8px;background:#eef3f0;color:#2c4438;cursor:pointer;font-size:13.5px;}
+  .btn.pri{background:#1f6b45;color:#fff;}
+  .btn.warn{background:#c0392b;color:#fff;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;padding:9px 10px;background:#f7faf8;color:#6b8074;font-weight:600;font-size:12.5px;border-bottom:1px solid #e8efeb;}
+  td{padding:11px 10px;border-bottom:1px solid #f0f4f2;vertical-align:top;}
+  tr:hover td{background:#fbfdfc;}
+  .tag{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11.5px;font-weight:600;}
+  .tag.new{background:#fdecea;color:#c0392b;}
+  .tag.dispensing{background:#fff4e6;color:#b26a00;}
+  .tag.dispensed{background:#e8f4ff;color:#1668b8;}
+  .tag.shipped{background:#eaf6ee;color:#1f6b45;}
+  .tag.done{background:#f0f0f0;color:#8a8a8a;}
+  .lk{color:#1f6b45;cursor:pointer;text-decoration:none;font-weight:500;}
+  .lk:hover{text-decoration:underline;}
+  .empty{padding:26px;text-align:center;color:#a8b5ad;font-size:13px;}
+  .muted{color:#8a9a90;font-size:12px;}
+  .items{font-size:12.5px;color:#5d6f65;line-height:1.6;}
+  .thumb{width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #e8efeb;cursor:pointer;}
+  #toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,40,30,.9);color:#fff;
+    padding:12px 20px;border-radius:9px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:100;max-width:80%;text-align:center;}
+  #toast.show{opacity:1;}
+  @media(max-width:640px){ .row > div{min-width:100%;} th,td{padding:8px 6px;font-size:12px;} }
+</style>
+</head>
+<body>
+
+<!-- 登录 -->
+<div id="login">
+  <h1>盈熠药房 · 工作台</h1>
+  <p>药剂师工作台（按「药剂师」身份登录）：问诊开单 + 看方抓药 + 发药发运</p>
+  <input id="lgUser" placeholder="账号" autocomplete="username">
+  <input id="lgPass" type="password" placeholder="密码" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+  <button onclick="doLogin()">登录</button>
+  <div class="err" id="lgErr"></div>
+</div>
+
+<!-- 主界面 -->
+<div id="app" style="display:none">
+  <div class="topbar">
+    <div class="inner">
+      <div class="brand">盈熠药房 <small id="whoami"></small></div>
+      <div class="spacer"></div>
+      <button class="bell" id="bellBtn" onclick="jumpToPending()">待抓药 <b id="bellNum">0</b></button>
+      <button class="bell" onclick="logout()">退出</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div id="alertBar">
+      <span id="alertTxt">有新的处方待处理</span>
+      <button onclick="jumpToPending()">去处理</button>
+    </div>
+
+    <div class="tabs">
+      <button id="tabBtn-rx" class="on" onclick="switchTab('rx')">问诊开单</button>
+      <button id="tabBtn-ph" onclick="switchTab('ph')">药房发药</button>
+    </div>
+
+    <!-- 问诊开单 -->
+    <div id="pane-rx">
+      <div class="card">
+        <h3>新建处方</h3>
+        <div class="row">
+          <div><label class="k">会员手机号 *</label><input class="f" id="rxPhone" placeholder="用于会员端查物流/查卡"></div>
+          <div><label class="k">会员姓名</label><input class="f" id="rxName"></div>
+          <div><label class="k">开单员工 *</label><select class="f" id="rxStaff"></select></div>
+          <div><label class="k">配送方式</label><select class="f" id="rxDelivery"><option value="pickup">到店自取</option><option value="express">快递寄送</option></select></div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <div style="flex:1 1 100%;"><label class="k">症状 / 诊断</label><input class="f" id="rxDiag" placeholder="如：风寒感冒、咳嗽"></div>
+        </div>
+        <div style="margin-top:12px;">
+          <label class="k">药味明细（每行一条：名称 | 规格 | 数量 | 单价）</label>
+          <textarea class="f" id="rxItems" rows="5" placeholder="二陈汤 | 7剂 | 7 | 21.5&#10;代煎 | 7袋 | 7 | 3"></textarea>
+          <div class="muted" style="margin-top:5px;">金额按「数量 × 单价」自动汇总</div>
+        </div>
+        <div style="margin-top:12px;"><label class="k">备注</label><input class="f" id="rxNote" placeholder="如：饭后温服"></div>
+        <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end;">
+          <button class="btn" onclick="clearRxForm()">清空</button>
+          <button class="btn pri" onclick="saveRx()">保存并送药房</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>最近开单</h3>
+        <table id="tblRecent"></table>
+      </div>
+    </div>
+
+    <!-- 药房发药 -->
+    <div id="pane-ph" style="display:none">
+      <div class="card">
+        <h3>待处理处方 <span class="muted" id="phStat"></span></h3>
+        <table id="tblPh"></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  var _adminTok = localStorage.getItem('yyt_ph_skip_admin') ? '' : (localStorage.getItem('yyt_admin_token') || '');
+  var TOKEN = _adminTok || localStorage.getItem('yyt_ph_token') || '';
+  var _fromAdmin = !!_adminTok;   // 复用后台登录态时，退出只退出药房工作台
+  var WHO = localStorage.getItem('yyt_ph_name') || '';
+  var _staff = [], _lastId = 0, _tab = 'rx', _timer = null, _audioCtx = null;
+
+  function api(method, path, body) {
+    var opt = { method: method || 'GET', headers: { 'Content-Type': 'application/json' } };
+    if (TOKEN) opt.headers.Authorization = 'Bearer ' + TOKEN;
+    if (body) opt.body = JSON.stringify(body);
+    return fetch(path, opt).then(function (r) { return r.json(); });
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._tm); t._tm = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+  /* 提示音（Web Audio，无需音频文件） */
+  function ding() {
+    try {
+      _audioCtx = _audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = _audioCtx.createOscillator(), g = _audioCtx.createGain();
+      o.connect(g); g.connect(_audioCtx.destination);
+      o.type = 'sine'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.001, _audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.25, _audioCtx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, _audioCtx.currentTime + 0.45);
+      o.start(); o.stop(_audioCtx.currentTime + 0.46);
+      setTimeout(function () {
+        var o2 = _audioCtx.createOscillator(), g2 = _audioCtx.createGain();
+        o2.connect(g2); g2.connect(_audioCtx.destination);
+        o2.type = 'sine'; o2.frequency.value = 1180;
+        g2.gain.setValueAtTime(0.001, _audioCtx.currentTime);
+        g2.gain.exponentialRampToValueAtTime(0.22, _audioCtx.currentTime + 0.02);
+        g2.gain.exponentialRampToValueAtTime(0.001, _audioCtx.currentTime + 0.4);
+        o2.start(); o2.stop(_audioCtx.currentTime + 0.42);
+      }, 180);
+    } catch (e) { /* 浏览器限制，忽略 */ }
+  }
+
+  /* ===== 登录 ===== */
+  function doLogin() {
+    var u = document.getElementById('lgUser').value.trim();
+    var p = document.getElementById('lgPass').value;
+    var err = document.getElementById('lgErr');
+    err.textContent = '';
+    if (!u || !p) { err.textContent = '请输入账号和密码'; return; }
+    api('POST', '/api/auth/login', { username: u, password: p, role: 'pharmacist' }).then(function (d) {
+      if (!d.ok) { err.textContent = d.message || '登录失败'; return; }
+      TOKEN = d.token;
+      localStorage.setItem('yyt_ph_token', TOKEN);
+      localStorage.removeItem('yyt_ph_skip_admin');
+      localStorage.setItem('yyt_ph_name', u);
+      WHO = u;
+      enter();
+    }).catch(function () { err.textContent = '网络错误，请确认后端已启动'; });
+  }
+  function logout() {
+    if (_timer) clearInterval(_timer);
+    TOKEN = ''; localStorage.removeItem('yyt_ph_token');
+    if (_fromAdmin) { _fromAdmin = false; localStorage.setItem('yyt_ph_skip_admin','1'); }
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('login').style.display = 'block';
+  }
+  function enter() {
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('whoami').textContent = WHO ? ('· ' + WHO) : '';
+    loadStaff();
+    loadRecent();
+    poll();                       // 立刻查一次
+    if (_timer) clearInterval(_timer);
+    _timer = setInterval(poll, 5000);   // 每 5 秒查新单
+  }
+
+  /* ===== 员工 ===== */
+  function loadStaff() {
+    api('GET', '/api/staff').then(function (d) {
+      _staff = (d && d.list) || [];
+      var sel = document.getElementById('rxStaff');
+      sel.innerHTML = '<option value="">请选择开单员工</option>' + _staff.map(function (s) {
+        return '<option value="' + esc(s.name) + '">' + esc(s.name) + '</option>';
+      }).join('');
+      if (WHO && _staff.some(function (s) { return s.name === WHO; })) sel.value = WHO;
+    });
+  }
+
+  /* ===== 轮询新单提醒 ===== */
+  function poll() {
+    api('GET', '/api/pharmacy/pending?since=' + _lastId).then(function (d) {
+      if (!d.ok) { if (d.message && d.message.indexOf('登录') >= 0) logout(); return; }
+      var n = d.newCount || 0;
+      document.getElementById('bellNum').textContent = n;
+      var bell = document.getElementById('bellBtn');
+      var bar = document.getElementById('alertBar');
+      if (n > 0) { bell.classList.add('ring'); bar.style.display = 'flex'; }
+      else { bell.classList.remove('ring'); bar.style.display = 'none'; }
+
+      if (d.lastId > _lastId) {
+        var fresh = (d.news || []).length;
+        _lastId = d.lastId;
+        if (fresh > 0 && _lastId > 0) {
+          document.getElementById('alertTxt').innerHTML = '有 <b>' + fresh + '</b> 张新处方刚到药房，请及时抓药';
+          ding();
+          document.title = '【新单】盈熠药房 · 工作台';
+          setTimeout(function () { document.title = '盈熠药房 · 工作台'; }, 6000);
+          if (_tab === 'ph') loadPharmacy();
+        }
+      }
+    }).catch(function () {});
+  }
+  function jumpToPending() {
+    switchTab('ph');
+    document.getElementById('alertBar').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  /* ===== Tab ===== */
+  function switchTab(t) {
+    _tab = t;
+    document.getElementById('pane-rx').style.display = (t === 'rx') ? 'block' : 'none';
+    document.getElementById('pane-ph').style.display = (t === 'ph') ? 'block' : 'none';
+    document.getElementById('tabBtn-rx').classList.toggle('on', t === 'rx');
+    document.getElementById('tabBtn-ph').classList.toggle('on', t === 'ph');
+    if (t === 'ph') loadPharmacy();
+  }
+
+  /* ===== 开单 ===== */
+  function parseItems(text) {
+    return String(text || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean).map(function (line) {
+      var p = line.split(/[|,，\t]+/).map(function (s) { return s.trim(); });
+      return { name: p[0] || '', spec: p[1] || '', qty: Number(p[2]) || 1, price: Number(p[3]) || 0 };
+    });
+  }
+  function clearRxForm() {
+    ['rxPhone', 'rxName', 'rxDiag', 'rxItems', 'rxNote'].forEach(function (id) { document.getElementById(id).value = ''; });
+  }
+  function saveRx() {
+    var items = parseItems(document.getElementById('rxItems').value);
+    var phone = document.getElementById('rxPhone').value.trim();
+    var staff = document.getElementById('rxStaff').value;
+    if (!phone) { toast('请填写会员手机号'); return; }
+    if (!staff) { toast('请选择开单员工'); return; }
+    if (!items.length) { toast('请至少填一条药味'); return; }
+    api('POST', '/api/rx', {
+      memberPhone: phone,
+      memberName: document.getElementById('rxName').value.trim(),
+      staff: staff,
+      diagnosis: document.getElementById('rxDiag').value.trim(),
+      delivery: document.getElementById('rxDelivery').value,
+      note: document.getElementById('rxNote').value.trim(),
+      items: items
+    }).then(function (d) {
+      if (!d.ok) { toast(d.message || '开单失败'); return; }
+      toast('✓ 已开单 ' + d.rxNo + '，已送药房');
+      clearRxForm();
+      loadRecent();
+      switchTab('ph');
+      poll();
+    }).catch(function () { toast('网络错误'); });
+  }
+  function loadRecent() {
+    api('GET', '/api/rx?limit=10').then(function (d) {
+      var el = document.getElementById('tblRecent');
+      if (!d.ok) { el.innerHTML = '<tr><td class="empty">' + esc(d.message || '') + '</td></tr>'; return; }
+      var list = d.list || [];
+      var TXT = { new: '待抓药', dispensing: '抓药中', dispensed: '已配药', shipped: '已发运', done: '已完成', canceled: '已取消' };
+      el.innerHTML = '<thead><tr><th>处方号</th><th>会员</th><th>诊断</th><th>金额</th><th>状态</th><th>时间</th></tr></thead><tbody>' +
+        (list.length ? list.map(function (r) {
+          return '<tr><td>' + esc(r.rx_no) + '</td><td>' + esc(r.member_name || '-') + '<div class="muted">' + esc(r.member_phone || '') + '</div></td>' +
+            '<td>' + esc(r.diagnosis || '-') + '</td><td>¥' + (r.amount || 0) + '</td>' +
+            '<td><span class="tag ' + r.status + '">' + (TXT[r.status] || r.status) + '</span></td>' +
+            '<td class="muted">' + esc(r.created_at) + '</td></tr>';
+        }).join('') : '<tr><td colspan="6" class="empty">还没有开单记录</td></tr>') + '</tbody>';
+    });
+  }
+
+  /* ===== 药房发药 ===== */
+  function loadPharmacy() {
+    api('GET', '/api/rx?limit=200').then(function (d) {
+      var el = document.getElementById('tblPh');
+      if (!d.ok) { el.innerHTML = '<tr><td class="empty">' + esc(d.message || '') + '</td></tr>'; return; }
+      /* 1124：理疗/正骨不进药房，未收款的也不进药房，和后台药房页口径一致 */
+      var list = (d.list || []).filter(function (r) {
+        if (r.status === 'done' || r.status === 'canceled') return false;
+        if (r.category === '理疗' || r.category === '正骨') return false;
+        return Number(r.paid_amount) > 0;
+      });
+      var st = d.stats || {};
+      document.getElementById('phStat').textContent = '待抓药 ' + (st.new || 0) + ' · 抓药中 ' + (st.dispensing || 0) + ' · 已配药 ' + (st.dispensed || 0);
+      var TXT = { new: '待抓药', dispensing: '抓药中', dispensed: '已配药', shipped: '已发运', done: '已完成', canceled: '已取消' };
+      el.innerHTML = '<thead><tr><th>处方号</th><th>会员</th><th>诊断</th><th>药味</th><th>方子</th><th>状态</th><th>操作</th></tr></thead><tbody>' +
+        (list.length ? list.map(function (r) {
+          var ops = '';
+          if (r.status === 'new') ops += '<a class="lk" onclick="setStatus(' + r.id + ',\'dispensing\')">开始抓药</a>';
+          if (r.status === 'dispensing') ops += '<a class="lk" onclick="setStatus(' + r.id + ',\'dispensed\')">已完成配药</a>';
+          if (r.status === 'dispensed') ops += '<a class="lk" onclick="shipForm(' + r.id + ')">发运</a>';
+          var imgs = (r.images || []).map(function (u) {
+            return '<img class="thumb" src="' + esc(u) + '" onclick="window.open(this.src)">';
+          }).join(' ');
+          return '<tr><td>' + esc(r.rx_no) + '<div class="muted">' + esc(r.staff || '') + '</div></td>' +
+            '<td>' + esc(r.member_name || '-') + '<div class="muted">' + esc(r.member_phone || '') + '</div></td>' +
+            '<td>' + esc(r.diagnosis || '-') + '</td>' +
+            '<td class="items">' + (r.items || []).map(function (i) {
+              /* 1124-2：每个经方后面带上自己的发药门店，药房才知道哪包归哪家 */
+              return esc(i.name) + '×' + (i.qty || 1) + (i.unit ? i.unit : '') +
+                (i.storeName ? '<div class="muted">' + esc(i.storeName) + (i.delivery === 'express' ? ' · 配送' : ' · 自提') + '</div>' : '');
+            }).join('、') + '</td>' +
+            '<td>' + (imgs || '<span class="muted">无</span>') + '</td>' +
+            '<td><span class="tag ' + r.status + '">' + (TXT[r.status] || r.status) + '</span></td>' +
+            '<td style="white-space:nowrap;">' + (ops || '<span class="muted">-</span>') + '</td></tr>';
+        }).join('') : '<tr><td colspan="7" class="empty">没有待处理的处方</td></tr>') + '</tbody>';
+    });
+  }
+  function setStatus(id, st) {
+    api('POST', '/api/rx/' + id + '/status', { status: st }).then(function (d) {
+      if (!d.ok) { toast(d.message || '操作失败'); return; }
+      toast(st === 'dispensing' ? '已开始抓药' : '✓ 已标记配药完成');
+      loadPharmacy(); poll();
+    });
+  }
+  function shipForm(id) {
+    var company = prompt('快递公司', '顺丰');
+    if (company === null) return;
+    var no = prompt('运单号（快递必填，自提可留空）', '');
+    if (no === null) return;
+    var info = prompt('物流备注', '药房已发货');
+    api('POST', '/api/rx/' + id + '/ship', { company: company, trackingNo: no, lastInfo: info || '', delivery: no ? 'express' : 'pickup' })
+      .then(function (d) {
+        if (!d.ok) { toast(d.message || '发运失败'); return; }
+        toast('✓ 已发运，会员端可查物流');
+        loadPharmacy();
+      });
+  }
+
+  /* 启动 */
+  if (TOKEN) enter();
+  window.addEventListener('focus', function () { if (TOKEN) poll(); });
+</script>
+</body>
+</html>

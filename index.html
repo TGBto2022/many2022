@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>盈熠堂</title>
+<style>
+  :root{
+    --red:#a32b2b;          /* 主红 */
+    --red-dark:#8a1f24;     /* 深红（按钮按下/描边） */
+    --red-deep:#7c1a1f;
+    --gold:#b3854d;         /* 金色描边 */
+    --gold-light:#d9c39a;
+    --cream:#faf7f0;
+    --tag-bg:#e6d9bd;       /* “中医理疗”角标底色 */
+    --text:#333;
+    --muted:#999;
+    --line:#eee;
+    --ph-bg:#efe9dd;        /* 占位图底色 */
+    --ph-fg:#b6ac97;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  /* 安全网：任何图片都不得超过其容器，避免出现「巨图盖住界面」 */
+  img{display:block;max-width:100%;}
+  body{background:#e9e9e9;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);
+    display:flex;justify-content:center;min-height:100vh;}
+  .phone{width:100%;max-width:417px;background:#f7f4ef;min-height:100vh;position:relative;
+    display:flex;flex-direction:column;box-shadow:0 0 24px rgba(0,0,0,.14);}
+
+  /* ===== 占位素材（后期替换为真实图片/视频） ===== */
+  .ph{background:repeating-linear-gradient(45deg,var(--ph-bg),var(--ph-bg) 12px,#eae2d2 12px,#eae2d2 24px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ph-fg);
+    font-size:12px;overflow:hidden;position:relative;}
+  .ph svg{width:26px;height:26px;stroke:var(--ph-fg);fill:none;stroke-width:1.6;}
+
+  /* ===== 顶部标题栏 ===== */
+  .navbar{background:#fff;position:sticky;top:0;z-index:50;border-bottom:.5px solid #f0f0f0;}
+  .titlebar{height:48px;display:flex;align-items:center;justify-content:center;position:relative;}
+  .titlebar h1{font-size:17px;font-weight:600;}
+  .capsule{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;
+    border:1px solid #e7e7e7;border-radius:15px;background:#fbfbfb;overflow:hidden;}
+  .capsule span{width:40px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .capsule span:first-child{border-right:1px solid #e7e7e7;}
+  .capsule svg{width:16px;height:16px;stroke:#333;}
+
+  .page{flex:1;display:none;padding-bottom:70px;}
+  .page.active{display:block;}
+
+  /* ===== 首页搜索 ===== */
+  .searchbar{display:flex;gap:10px;padding:12px 14px 4px;align-items:center;background:#fff;}
+  .searchbar .sbox{flex:1;display:flex;align-items:center;gap:7px;background:#f3f3f3;border-radius:21px;padding:9px 15px;}
+  .searchbar .sbox svg{width:15px;height:15px;stroke:#b5b5b5;flex:none;}
+  .searchbar .sbox input{border:none;outline:none;background:transparent;font-size:14px;width:100%;color:#333;}
+  .searchbar .sbox input::placeholder{color:#b5b5b5;}
+  .btn-search{background:var(--red);color:#fff;border:none;border-radius:21px;padding:9px 20px;font-size:14px;cursor:pointer;flex:none;}
+  .btn-search:active{background:var(--red-dark);}
+
+  /* ===== 金刚区（四宫格导航） ===== */
+  .quick-nav{display:flex;justify-content:space-around;padding:20px 8px 16px;background:#fff;}
+  .quick-item{display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;width:25%;}
+  .diamond{width:50px;height:50px;transform:rotate(45deg);border:2px solid var(--gold);border-radius:10px;
+    display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fffdf8,#f7eeda);
+    box-shadow:2px 2px 0 rgba(179,133,77,.25);}
+  .diamond svg{transform:rotate(-45deg);width:23px;height:23px;stroke:var(--red);fill:none;stroke-width:1.7;}
+  .quick-item b{font-size:14px;font-weight:600;}
+  .quick-item i{font-style:normal;font-size:11px;color:#a58a68;}
+
+  /* ===== 首页Banner ===== */
+  .banner{margin:6px 0 0;height:225px;position:relative;cursor:pointer;}
+  .banner .ph{width:100%;height:100%;}
+  /* 图片上压文字：左侧加一层米色渐变，保证标题可读 */
+  .banner::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(255,247,236,.94) 0%,rgba(255,247,236,.78) 36%,rgba(255,247,236,0) 66%);}
+  .banner .b-label{position:absolute;left:16px;top:52px;color:#7c1a1f;z-index:2;}
+  .banner .b-label .pill{display:inline-block;background:#7c1a1f;color:#f6dfb2;font-size:11px;padding:2px 10px;border-radius:9px;}
+  .banner .b-label h2{font-size:30px;font-weight:800;letter-spacing:2px;margin:8px 0 8px;color:#5c1417;}
+  .banner .b-label p{font-size:14px;line-height:1.7;color:#5c1417;font-weight:600;}
+
+  /* ===== 通用分区头 ===== */
+  .section-head{display:flex;align-items:center;gap:8px;padding:16px 14px 10px;}
+  .hot-wrap{display:flex;align-items:center;background:var(--red);border-radius:6px;overflow:hidden;font-size:15px;font-weight:700;}
+  .hot-wrap .hot{color:#fff;padding:3px 8px;}
+  .hot-wrap .srv{color:var(--red);background:#fff;padding:3px 8px;}
+  .section-head em{font-style:normal;font-size:13px;color:#666;}
+
+  /* ===== 中医视频 头 ===== */
+  .video-head{display:flex;align-items:center;gap:8px;padding:18px 14px 10px;}
+  .stamp{display:flex;flex-direction:column;line-height:1.05;font-weight:800;color:var(--red);font-size:16px;
+    border:2px solid var(--red);border-radius:4px;padding:2px 4px;}
+  .video-pill{background:var(--red);color:#fff;font-size:12px;padding:3px 9px;border-radius:11px;font-weight:600;}
+  .video-head b{font-size:17px;font-weight:700;}
+
+  /* ===== 视频播放器 ===== */
+  .video-box{margin:0 12px;border-radius:6px;overflow:hidden;position:relative;aspect-ratio:16/10;background:#2c2c2c;cursor:pointer;}
+  .video-box .ph{position:absolute;inset:0;background:#3a3a3a;color:#777;}
+  /* ===== 本地 WebRTC 直播状态层 ===== */
+  .live-status{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;
+    padding:14px;font-size:13px;line-height:1.7;text-align:center;color:#e9e9e9;background:rgba(20,12,12,.72);}
+  .live-status.on{background:transparent;color:transparent;pointer-events:none;}
+  .live-status.warn{background:rgba(120,40,40,.78);color:#fff;}
+  .live-status.off{background:rgba(20,12,12,.82);color:#f0c8bf;}
+  .live-sound{position:absolute;right:10px;top:10px;z-index:3;background:rgba(0,0,0,.55);color:#fff;border:none;
+    border-radius:18px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit;}
+  .play-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;
+    background:rgba(255,255,255,.32);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px);}
+  .play-btn::after{content:"";border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px;}
+  .video-time{position:absolute;left:10px;bottom:8px;color:#fff;font-size:12px;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:3px;}
+  .video-meta{padding:10px 14px 4px;}
+  .video-meta p{font-size:14px;line-height:1.8;color:#333;}
+  .video-foot{display:flex;justify-content:space-between;align-items:center;padding:4px 14px 16px;}
+  .video-foot span{font-size:12px;color:#b5b5b5;}
+  .video-foot svg{width:17px;height:17px;stroke:#8a8a8a;fill:none;stroke-width:1.6;}
+
+  /* ===== 横幅2 造福人类健康 ===== */
+  .banner2{margin:4px 0;height:130px;position:relative;cursor:pointer;}
+  .banner2 .ph{width:100%;height:100%;}
+  .banner2 .t{position:absolute;left:22px;top:24px;}
+  .banner2 .t h3{font-size:22px;font-weight:800;color:#7c1a1f;letter-spacing:1px;}
+  .banner2 .t span{display:inline-block;margin-top:8px;background:var(--red);color:#fff;font-size:12px;padding:4px 12px;border-radius:4px;}
+
+  /* ===== 双图墙 ===== */
+  .pic-grid{display:flex;gap:10px;padding:14px 12px 20px;}
+  .pic-grid .framed{flex:1;height:150px;padding:5px;border:1px solid var(--gold-light);background:#fff;cursor:pointer;}
+  .pic-grid .framed .ph{width:100%;height:100%;}
+
+  /* ===== 服务卡片（热门服务） ===== */
+  .svc-card{margin:0 12px 12px;background:#fff;border:1px solid var(--gold-light);position:relative;
+    padding:16px 16px 16px 14px;display:flex;gap:14px;align-items:center;}
+  .svc-card::before{content:"";position:absolute;inset:4px;border:1px solid #eadfc6;pointer-events:none;}
+  .svc-img{width:96px;height:78px;border-radius:6px;flex:none;overflow:hidden;background:#f3ece0;}
+  .svc-img img{width:100%;height:100%;object-fit:cover;display:block;}
+  .banner-img{width:100%;height:100%;object-fit:cover;display:block;}
+  .svc-info{flex:1;min-width:0;}
+  .svc-info h3{font-size:16px;font-weight:600;margin-bottom:10px;}
+  .price-row{display:flex;align-items:center;gap:12px;}
+  .price{color:var(--red);font-weight:700;font-size:18px;}
+  .price small{font-size:12px;font-weight:400;}
+  .price .was{color:#b5b5b5;font-size:12px;text-decoration:line-through;font-weight:400;margin-left:4px;}
+  .btn-book{background:var(--red);color:#fff;border:none;border-radius:17px;padding:7px 22px;font-size:13px;cursor:pointer;flex:none;}
+  .btn-book:active{background:var(--red-dark);}
+  .corner-tag{position:absolute;right:-1px;top:-1px;background:var(--tag-bg);color:#7c1a1f;font-size:11px;
+    line-height:1.25;padding:4px 8px 5px 10px;border-radius:0 0 0 14px;text-align:center;font-weight:600;}
+
+  /* ===== 悬浮按钮列 ===== */
+  .float-col{position:absolute;right:10px;bottom:96px;display:flex;flex-direction:column;gap:10px;z-index:40;}
+  .fbtn{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.13);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;}
+  .fbtn svg{width:19px;height:19px;stroke:#555;fill:none;stroke-width:1.7;}
+  .fbtn.red svg{stroke:var(--red);}
+
+  /* ===== 底部TabBar ===== */
+  .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:417px;background:#fff;
+    border-top:.5px solid #e5e5e5;display:flex;z-index:60;padding-bottom:env(safe-area-inset-bottom);}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;cursor:pointer;color:#8a8a8a;font-size:11px;}
+  .tab svg{width:23px;height:23px;stroke:#8a8a8a;fill:none;stroke-width:1.7;}
+  .tab.on{color:var(--red);font-weight:600;}
+  .tab.on svg{stroke:var(--red);}
+
+  /* ===== 预约页 ===== */
+  .date-bar{display:flex;align-items:center;background:#fff;padding:10px 8px 12px;gap:2px;}
+  .d-item{flex:1;text-align:center;padding:8px 0;border-radius:8px;cursor:pointer;}
+  .d-item .w{font-size:13px;color:#333;}
+  .d-item .d{font-size:13px;color:#333;margin-top:3px;letter-spacing:-.5px;}
+  .d-item.on{background:var(--red);border-radius:6px;}
+  .d-item.on .w,.d-item.on .d{color:#fff;font-weight:600;}
+  .d-pick{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 10px;color:#666;font-size:12px;cursor:pointer;}
+  .d-pick svg{width:18px;height:18px;stroke:#666;fill:none;stroke-width:1.6;}
+
+  .cat-tabs{display:flex;gap:8px;padding:14px 12px;overflow-x:auto;background:#f7f4ef;}
+  .cat-tabs::-webkit-scrollbar{display:none;}
+  .cat{flex:none;font-size:14px;color:#555;background:#fff;border-radius:6px;padding:7px 14px;cursor:pointer;}
+  .cat.on{background:#f6e3e0;color:var(--red);font-weight:600;}
+
+  .bk-card{margin:0 12px 12px;background:#fff;border:1px solid var(--gold-light);position:relative;
+    padding:16px 14px;display:flex;gap:13px;}
+  .bk-card::before{content:"";position:absolute;inset:4px;border:1px solid #eadfc6;pointer-events:none;}
+  .bk-img{width:82px;height:82px;border-radius:6px;flex:none;overflow:hidden;position:relative;background:#efe7d8;}
+  .bk-info{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .bk-info h3{font-size:15px;font-weight:600;margin-bottom:8px;}
+  .slots{display:flex;align-items:center;gap:7px;font-size:12px;color:#555;flex-wrap:wrap;margin-bottom:auto;}
+  .slots .dot{color:#bbb;}
+  /* 直播状态徽标：直播中 / 未开播 / 已结束，颜色与字重明显区分 */
+  .lb{display:inline-block;font-size:11.5px;line-height:1.75;padding:1px 8px;border-radius:10px;font-weight:700;letter-spacing:.2px;}
+  .lb-live{background:#d0342c;color:#fff;box-shadow:0 1px 4px rgba(208,52,44,.35);}
+  .lb-idle{background:#fff4e5;color:#b26a00;border:1px solid #efc48a;}
+  .lb-ended{background:#f2f2f2;color:#8d8d8d;border:1px solid #e2e2e2;}
+  .bk-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:10px;}
+  .list-end{text-align:center;color:#c2bcb2;font-size:13px;padding:8px 0 18px;}
+
+  /* ===== 商城页 ===== */
+  .mall-intro{padding:14px 16px 6px;font-size:14px;line-height:1.8;color:#333;background:#fff;}
+  .welcome-card{margin:14px 12px;background:#fff;border:1px solid var(--gold-light);position:relative;
+    padding:24px 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;}
+  .welcome-card::before{content:"";position:absolute;inset:4px;border:1px solid #eadfc6;pointer-events:none;}
+  .welcome-card b{font-size:16px;font-weight:600;}
+
+  .pd-card{margin:0 12px 12px;background:#fff;border-radius:8px;padding:14px;display:flex;gap:14px;position:relative;}
+  .pd-img{width:88px;height:88px;border-radius:6px;flex:none;overflow:hidden;position:relative;background:#efe7d8;}
+  .pd-info{flex:1;display:flex;flex-direction:column;}
+  .pd-info h3{font-size:15px;font-weight:600;}
+  .pd-bottom{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;}
+  .cart-btn{width:34px;height:34px;border-radius:50%;background:var(--red);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;}
+  .cart-btn svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:1.8;}
+  /* 售罄 / 低库存提示 */
+  .pd-card.sold-out{opacity:.62;}
+  .pd-card.sold-out .cart-btn{background:#cfc8bd;cursor:not-allowed;}
+  .pd-stock{font-size:11.5px;color:#8a6d3b;margin-top:5px;}
+  .pd-stock.out{color:#c0392b;font-weight:600;}
+
+  /* ===== 本店产品（子页） ===== */
+  .subpage{position:absolute;inset:0;background:#f7f4ef;z-index:80;display:none;flex-direction:column;}
+  .subpage.show{display:flex;}
+  .subpage.over-stage{z-index:95;}
+  .store-body{flex:1;display:flex;overflow:hidden;}
+  .side{width:86px;background:#f2efe9;overflow-y:auto;flex:none;}
+  .side div{padding:15px 0;text-align:center;font-size:14px;color:#555;cursor:pointer;position:relative;}
+  .side div.on{background:#fff;color:var(--red);font-weight:700;}
+  .side div.on::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:20px;background:var(--red);border-radius:0 2px 2px 0;}
+  .store-list{flex:1;overflow-y:auto;padding:10px 10px 80px;}
+  .store-list .pd-card{margin:0 0 10px;}
+  .cust-row{background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;position:relative;}
+  .cust-row h3{font-size:15px;font-weight:600;margin-bottom:6px;}
+  .cust-row .meta{font-size:12px;color:#888;display:flex;justify-content:space-between;gap:8px;margin-top:4px;flex-wrap:wrap;}
+  .cust-row .price{color:var(--red);font-weight:700;font-size:15px;}
+  .cust-row .tag{display:inline-block;background:#f6e3e0;color:var(--red);font-size:11px;padding:2px 8px;border-radius:10px;margin-left:6px;}
+  .cust-row .unread{width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block;margin-right:6px;vertical-align:middle;}
+  .cust-empty{text-align:center;color:#bbb;font-size:13px;padding:40px 0;}
+  .float-cart{position:absolute;right:16px;bottom:110px;width:46px;height:46px;border-radius:50%;background:#fff;
+    box-shadow:0 3px 10px rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:90;}
+  .float-cart svg{width:21px;height:21px;stroke:var(--red);fill:none;stroke-width:1.8;}
+
+  /* ===== 我的页 ===== */
+  .me-top{background:#f7f4ef;padding:16px 14px 0;}
+  .member-card{background:linear-gradient(180deg,#2e2620,#1c1712);border-radius:12px;padding:0 16px 18px;
+    margin-top:34px;position:relative;text-align:center;}
+  .avatar{width:64px;height:64px;border-radius:50%;border:3px solid #4a3f33;position:absolute;left:50%;
+    top:-32px;transform:translateX(-50%);overflow:hidden;}
+  .avatar .ph{width:100%;height:100%;font-size:10px;background:#5a5148;color:#a99d8d;}
+  .member-card h2{color:#fff;font-size:18px;font-weight:600;padding-top:40px;letter-spacing:1px;}
+  .btn-act{margin-top:16px;background:#f5c9a4;color:#7c4a1e;border:none;border-radius:18px;padding:8px 34px;
+    font-size:14px;font-weight:600;cursor:pointer;}
+  .reg-banner{background:#fff;border-radius:10px;margin:14px 0 0;padding:14px;display:flex;align-items:center;gap:10px;}
+  .coin{width:26px;height:26px;border-radius:50%;background:#f6a53c;color:#fff;font-size:15px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;flex:none;}
+  .reg-banner b{flex:1;font-size:14px;font-weight:600;}
+  .btn-point{background:#f6a53c;color:#fff;border:none;border-radius:15px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;flex:none;}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;}
+  .stat{background:#fff;border-radius:10px;padding:16px;display:flex;align-items:center;gap:12px;}
+  .stat .ic{width:42px;height:42px;border-radius:10px;background:#f3f1ec;display:flex;align-items:center;justify-content:center;flex:none;}
+  .stat .ic svg{width:21px;height:21px;stroke:#9a938a;fill:none;stroke-width:1.6;}
+  .stat span{display:block;font-size:13px;color:#666;}
+  .stat b{display:block;font-size:17px;font-weight:600;margin-top:3px;}
+  .menu-grid{background:#fff;border-radius:10px;margin:12px 0 6px;padding:20px 6px 12px;
+    display:grid;grid-template-columns:repeat(3,1fr);}
+  .mi{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0;cursor:pointer;color:#555;font-size:12px;}
+  .mi svg{width:24px;height:24px;stroke:#9a938a;fill:none;stroke-width:1.6;}
+  .foot{color:#c2bcb2;font-size:12px;text-align:center;padding:10px 0 20px;}
+  #toast.show{opacity:1;}
+
+  /* ===== 沉浸式直播间大屏（点击视频进入，可全屏/横屏/弹幕） ===== */
+  .live-stage{position:absolute;inset:0;z-index:90;background:#000;display:none;flex-direction:column;color:#fff;}
+  .live-stage.on{display:flex;}
+  .ls-top{height:46px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;background:rgba(0,0,0,.6);}
+  .ls-title{flex:1;font-size:14px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+  .ls-count{font-size:12px;color:#ffd9d9;flex:none;}
+  .ls-btn{flex:none;width:36px;height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.3);
+    background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .ls-btn:active{background:rgba(255,255,255,.3);}
+  .ls-body{flex:1;position:relative;background:#000;overflow:hidden;}
+  .ls-body video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;}
+  /* 默认铺满（cover）：进来就是满屏，不用再点放大；点「⤢」可切回完整显示不裁切 */
+  .live-stage.fit-cover .ls-body video{object-fit:cover;}
+  .ls-dm{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;}
+  .ls-dm.dm-off{display:none;}
+  .dm-item{position:absolute;left:100%;top:0;white-space:nowrap;font-size:14px;line-height:1.5;font-weight:600;
+    color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);will-change:transform;}
+  .dm-item.me{color:#ffd76a;}
+  .dm-item.anchor{color:#ff9b9b;}
+  .ls-hint{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:13px;color:#c8b9a8;padding:0 20px;}
+  .ls-bottom{height:52px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;background:rgba(0,0,0,.7);}
+  .ls-bottom input{flex:1;height:34px;border-radius:17px;border:none;outline:none;padding:0 14px;font-size:13px;
+    background:rgba(255,255,255,.16);color:#fff;}
+  .ls-bottom input::placeholder{color:rgba(255,255,255,.5);}
+  .ls-send{flex:none;height:34px;padding:0 16px;border-radius:17px;border:none;background:#c0392b;color:#fff;font-size:13px;cursor:pointer;}
+  .ls-enter{position:absolute;right:10px;bottom:10px;z-index:4;background:rgba(0,0,0,.6);color:#fff;border:none;
+    border-radius:16px;padding:6px 14px;font-size:12px;cursor:pointer;}
+  /* ===== 直播间商品抽屉（竖屏，从底部弹出，不挡弹幕输入时收起） ===== */
+  .ls-shop{position:absolute;left:0;right:0;bottom:0;z-index:9;background:rgba(18,18,18,.97);
+    border-top-left-radius:14px;border-top-right-radius:14px;max-height:72%;display:none;flex-direction:column;color:#fff;
+    box-shadow:0 -8px 24px rgba(0,0,0,.5);}
+  .ls-shop.on{display:flex;}
+  .ls-shop-head{height:50px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;
+    font-size:15px;font-weight:600;border-bottom:1px solid rgba(255,255,255,.1);}
+  .ls-shop-head em{font-style:normal;font-weight:400;color:#9a9a9a;font-size:12.5px;}
+  .ls-shop-head button{margin-left:auto;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+    color:#e2e2e2;font-size:14px;cursor:pointer;padding:7px 16px;border-radius:18px;}
+  #lsShopList{flex:1;overflow-y:auto;padding:6px 14px 12px;-webkit-overflow-scrolling:touch;}
+  .shop-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07);}
+  .shop-row:last-child{border-bottom:none;}
+  .shop-thumb{width:66px;height:66px;border-radius:10px;overflow:hidden;background:#2a2a2a;flex:none;}
+  .shop-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .shop-info{flex:1;min-width:0;}
+  .shop-name{font-size:15px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5;}
+  .shop-meta{font-size:12.5px;color:#9a9a9a;margin-top:5px;}
+  .shop-buy{flex:none;text-align:right;}
+  .shop-price{color:#ff7a5c;font-size:16px;font-weight:700;margin-bottom:8px;line-height:1;}
+  .shop-buy button{background:#c0392b;color:#fff;border:none;border-radius:20px;padding:10px 24px;
+    font-size:15px;font-weight:600;cursor:pointer;min-width:88px;line-height:1.25;}
+  .shop-buy button:active{background:#8a1f24;transform:scale(.97);}
+  .shop-empty{padding:22px;text-align:center;color:#8a8a8a;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+
+  <div id="toast" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.78);color:#fff;font-size:13px;padding:10px 18px;border-radius:8px;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;max-width:80%;text-align:center;"></div>
+
+  <!-- ======== 顶部标题栏 ======== -->
+  <div class="navbar">
+    <div class="titlebar">
+      <h1 id="navTitle">盈熠堂</h1>
+      <div class="capsule">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="5" cy="12" r="1.6" fill="#333" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="#333" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="#333" stroke="none"/></svg></span>
+        <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="#333" stroke="none"/></svg></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== 首页 ======== -->
+  <div class="page active" id="page-home">
+    <div class="searchbar">
+      <div class="sbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input placeholder="输入需要查找的内容">
+      </div>
+      <button class="btn-search">搜索</button>
+    </div>
+
+    <div class="quick-nav">
+      <div class="quick-item" onclick="switchTab(2)">
+        <div class="diamond"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M9 21h6"/></svg></div>
+        <b>在线调理</b><i>方便快捷</i>
+      </div>
+      <div class="quick-item" onclick="switchTab(1)">
+        <div class="diamond"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+        <b>预约</b><i>专家团队</i>
+      </div>
+      <div class="quick-item" onclick="showVideo()">
+        <div class="diamond"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z" fill="#a32b2b" stroke="none"/></svg></div>
+        <b>视频学习</b><i>中医知识</i>
+      </div>
+      <div class="quick-item" onclick="switchTab(2)">
+        <div class="diamond"><svg viewBox="0 0 24 24"><path d="M4 8l2-4h12l2 4M4 8v11a1 1 0 001 1h14a1 1 0 001-1V8M4 8h16M9 12h6"/></svg></div>
+        <b>养生商城</b><i>产地直供</i>
+      </div>
+    </div>
+
+    <!-- 轮播 Banner（占位，后期替换整张设计图） -->
+    <div class="banner">
+      <img class="banner-img" src="/upload/home/banner.jpg" alt="全民学中医" loading="lazy">
+      <div class="b-label">
+        <span class="pill">妈妈也学的会</span>
+        <h2>全民学中医</h2>
+        <p>零基础入门+线上课+实操线下<br>课+跟师跟临床实践</p>
+      </div>
+    </div>
+
+    <!-- 热门服务 -->
+    <div class="section-head">
+      <div class="hot-wrap"><span class="hot">热门</span><span class="srv">服务</span></div>
+      <em>预约可直接下单</em>
+    </div>
+
+    <div class="svc-card">
+      <div class="svc-img"><img src="/upload/home/svc-shishang.jpg" alt="食药同源" loading="lazy"></div>
+      <div class="svc-info">
+        <h3>食药同源</h3>
+        <div class="price-row"><span class="price">¥550<small> /次</small></span><button class="btn-book">预约</button></div>
+      </div>
+      <div class="corner-tag">中医<br>理疗</div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-img"><img src="/upload/home/svc-yuyan.jpg" alt="徒手驻颜" loading="lazy"></div>
+      <div class="svc-info">
+        <h3>徒手驻颜</h3>
+        <div class="price-row"><span class="price">¥300<small> /次</small></span><button class="btn-book">预约</button></div>
+      </div>
+      <div class="corner-tag">中医<br>理疗</div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-img"><img src="/upload/home/svc-xiaoer.jpg" alt="小儿推拿" loading="lazy"></div>
+      <div class="svc-info">
+        <h3>小儿推拿</h3>
+        <div class="price-row"><span class="price">¥300<small>/次</small></span><button class="btn-book">预约</button></div>
+      </div>
+      <div class="corner-tag">中医<br>理疗</div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-img"><img src="/upload/home/svc-zhenggu.jpg" alt="正骨" loading="lazy"></div>
+      <div class="svc-info">
+        <h3>正骨</h3>
+        <div class="price-row"><span class="price">¥400<small> /次</small></span><button class="btn-book">预约</button></div>
+      </div>
+      <div class="corner-tag">中医<br>理疗</div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-img"><img src="/upload/home/svc-liaoyu.jpg" alt="初级疗愈师" loading="lazy"></div>
+      <div class="svc-info">
+        <h3>初级疗愈师</h3>
+        <div class="price-row"><span class="price">¥299<small> /次</small></span><button class="btn-book">预约</button></div>
+      </div>
+      <div class="corner-tag">中医<br>理疗</div>
+    </div>
+
+    <!-- 中医视频 -->
+    <div class="video-head" id="videoSection">
+      <div class="stamp">中医</div>
+      <span class="video-pill">视频</span>
+      <b>盈熠堂中医课程免费学</b>
+    </div>
+    <div class="video-box">
+      <div class="ph" style="position:absolute;inset:0;background:#3a3a3a;color:#8a8a8a;">
+        <svg viewBox="0 0 24 24" style="stroke:#8a8a8a;"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>
+        <span>视频素材（后期上传替换）</span>
+      </div>
+      <div class="play-btn"></div>
+      <span class="video-time">00:22</span>
+    </div>
+    <div class="video-meta">
+      <p>盈熠堂艾蒲疗愈空间正式启用</p>
+      <p>盈熠堂艾蒲疗愈空间正式启用有惊喜，有优惠</p>
+    </div>
+    <div class="video-foot">
+      <span>播放量:15</span>
+      <svg viewBox="0 0 24 24"><path d="M14 5l6 6-6 6M20 11H9a5 5 0 00-5 5v2"/></svg>
+    </div>
+
+    <!-- 造福人类健康 横幅 -->
+    <div class="banner2">
+      <div class="ph" style="width:100%;height:100%;">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-4 4 3 4-5 5 6"/></svg>
+        <span>造福人类健康 横幅图（后期上传替换）</span>
+      </div>
+      <div class="t"><h3>造福人类健康</h3><span>弘扬文化，传承中医</span></div>
+    </div>
+
+    <!-- 双图墙 -->
+    <div class="pic-grid">
+      <div class="framed"><div class="ph"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-4 4 3 4-5 5 6"/></svg><span>门店/理疗图（后期替换）</span></div></div>
+      <div class="framed"><div class="ph"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-4 4 3 4-5 5 6"/></svg><span>门店/理疗图（后期替换）</span></div></div>
+    </div>
+  </div>
+
+  <!-- ======== 预约页 ======== -->
+  <div class="page" id="page-book">
+    <div class="date-bar" id="dateBar">
+      <div class="d-item" data-d="10.19" data-weekday="1"><div class="w">周一</div><div class="d">10.19</div></div>
+      <div class="d-item on" data-d="10.20" data-weekday="2"><div class="w">周二</div><div class="d">10.20</div></div>
+      <div class="d-item" data-d="10.21" data-weekday="3"><div class="w">周三</div><div class="d">10.21</div></div>
+      <div class="d-item" data-d="10.22" data-weekday="4"><div class="w">周四</div><div class="d">10.22</div></div>
+      <div class="d-item" data-d="10.23" data-weekday="5"><div class="w">周五</div><div class="d">10.23</div></div>
+      <div class="d-item" data-d="10.24" data-weekday="6"><div class="w">周六</div><div class="d">10.24</div></div>
+      <div class="d-item" data-d="10.25" data-weekday="7"><div class="w">周日</div><div class="d">10.25</div></div>
+      <div class="d-pick">
+        <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+        <span>选择</span>
+      </div>
+    </div>
+
+    <div class="cat-tabs" id="bookTabs">
+      <span class="cat on">全部</span><span class="cat">本草类</span><span class="cat">器械类</span><span class="cat">保健类</span><span class="cat">药食同源类</span>
+    </div>
+
+    <div id="bookList"></div>
+    <p class="list-end">— 没有更多了 —</p>
+  </div>
+
+  <!-- ======== 养生商城 ======== -->
+  <div class="page" id="page-mall">
+    <p class="mall-intro">食药同源，调理的开端，康复的刚需，调养的辅助，加上饮食上的修正，大健康保平安。</p>
+
+    <div class="welcome-card" onclick="openStore()">
+      <b>欢迎光临盈熠堂</b>
+      <button class="btn-book">预约</button>
+    </div>
+
+    <div class="cat-tabs" id="mallTabs">
+      <span class="cat on">全部</span><span class="cat">食药同源</span><span class="cat">水晶</span><span class="cat">养生零食</span><span class="cat">经汤类</span><span class="cat">外用</span><span class="cat">膏方</span><span class="cat">保健课</span><span class="cat">艾灸</span><span class="cat">阿胶</span><span class="cat">代购产品</span><span class="cat">代餐</span><span class="cat">燕窝</span><span class="cat">丸类</span><span class="cat">参类</span><span class="cat">火灸</span><span class="cat">其他</span>
+    </div>
+
+    <div id="mallList"></div>
+  </div>
+
+  <!-- ======== 直播（真实状态来自后端接口） ======== -->
+  <div class="page" id="page-live">
+    <div class="section-head" style="padding-bottom:4px;">
+      <div class="hot-wrap"><span class="hot">盈熠</span><span class="srv">直播</span></div>
+      <em>中医知识·在线观看</em>
+    </div>
+
+    <!-- 直播服务未配置时的明确提示（不会伪装成直播中） -->
+    <div id="liveCfgTip" style="display:none;margin:10px 12px 0;background:#fff4f2;border:1px solid #f0c8bf;border-radius:10px;padding:12px 14px;color:#a32b2b;font-size:12.5px;line-height:1.7;">
+      <b style="font-size:13.5px;">直播服务尚未接入</b><br>
+      尚未配置直播服务商密钥，无法获取真实直播画面。请在服务端
+      <code style="background:#fdece9;padding:1px 4px;border-radius:3px;">live-config.json</code>
+      中填入腾讯云 SecretId / SecretKey / 推流域名 / 播放域名 / 防盗链 Key 后重启服务。
+      <div id="liveCfgMiss" style="margin-top:6px;color:#8a6a62;"></div>
+    </div>
+
+    <div id="liveNow"></div>
+
+    <div class="video-head" style="padding:6px 14px 8px;"><b>直播间</b></div>
+    <div id="liveRooms"></div>
+
+    <div class="video-head" style="padding:6px 14px 8px;"><b>往期回放</b></div>
+    <div id="livePast"><div class="cust-empty" style="padding:20px 12px;">暂无历史直播</div></div>
+  </div>
+
+  <!-- ======== 我的 / 会员卡 ======== -->
+  <div class="page" id="page-me">
+    <div class="me-top">
+      <div class="member-card" onclick="openMemberPage()" style="cursor:pointer;">
+        <div class="avatar"><div class="ph"><span>头像</span></div></div>
+        <h2 id="meName">盈熠堂</h2>
+        <p id="meMeta" style="margin:0 0 4px;font-size:12px;color:#e8d5b5;">点击切换会员</p>
+        <button class="btn-act">切换会员</button>
+      </div>
+
+      <div class="reg-banner">
+        <span class="coin">✦</span>
+        <b>完成注册可获得积分奖励</b>
+        <button class="btn-point">+ 10积分</button>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat" style="cursor:pointer" onclick="openBalance()"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></div><div><span>余额</span><b id="statBalance">0元</b></div></div>
+        <div class="stat" style="cursor:pointer" onclick="openBalance()"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.3.8-4.6 4.3 1.2 6.1L12 16.9 6.4 19.8l1.2-6.1L3 9.4l6.3-.8z"/></svg></div><div><span>积分</span><b id="statPoints">0</b></div></div>
+        <div class="stat" style="cursor:pointer" onclick="openMyCards()"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></div><div><span>卡项</span><b id="statCards">0</b></div></div>
+        <div class="stat" style="cursor:pointer" onclick="openMyCoupons()"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 002-2h12a2 2 0 002 2v3a2 2 0 000 4v3a2 2 0 00-2 2H6a2 2 0 00-2-2v-3a2 2 0 000-4z" transform="translate(0,-1)"/></svg></div><div><span>优惠券</span><b id="statCoupons">0</b></div></div>
+      </div>
+      <p id="meBalance" style="margin:8px 0 0;font-size:12px;color:#e8d5b5;text-align:center;"></p>
+
+      <div class="menu-grid">
+        <div class="mi" onclick="openMemberPage()"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg>会员档案</div>
+        <div class="mi" onclick="openLogistics()"><svg viewBox="0 0 24 24"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>物流查询</div>
+        <div class="mi" onclick="openCustomerList('orders')"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>我的订单</div>
+        <div class="mi" onclick="showMemberLogin()"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>登录 / 切换会员</div>
+        <div class="mi"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>预约记录</div>
+        <div class="mi"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.6 11h10.2L20 8H6"/></svg>购物车</div>
+        <div class="mi"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>收货地址</div>
+        <div class="mi"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>我的权益</div>
+        <div class="mi"><svg viewBox="0 0 24 24"><path d="M7 12l5-7 5 7M5 12h14l-2 8H7z"/></svg>我的拼团</div>
+        <div class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 8h6M12 8v8M9.5 13.5c0 1.2 1.1 2 2.5 2s2.5-.8 2.5-2c0-2.5-5-1.5-5-4 0-1.2 1.1-2 2.5-2s2.5.8 2.5 2"/></svg>会员充值</div>
+        <div class="mi"><svg viewBox="0 0 24 24"><path d="M4 14l12-8-3 13-3.5-4z"/><path d="M9.5 15L8 20l3-2.5"/></svg>推广有礼</div>
+        <div class="mi"><svg viewBox="0 0 24 24"><path d="M4 8l2-4h12l2 4M4 8v11a1 1 0 001 1h14a1 1 0 001-1V8M4 8h16M9 12h6"/></svg>积分商城</div>
+        <div class="mi" onclick="openCustomerList('messages')"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>我的消息</div>
+        <div class="mi"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 3v3M16 3v3M8 11l2 2 4-4"/></svg>在线调理</div>
+        <div class="mi" onclick="openMyServiceRecords()"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>服务日志</div>
+        <div class="mi" onclick="openMyCards()"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M7 12h.01M11 12h.01M15 12h.01"/></svg>我的会员卡</div>
+        <div class="mi" onclick="openMyGifts()"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M7 8a2 2 0 110-4c2 0 5 4 5 4M17 8a2 2 0 100-4c-2 0-5 4-5 4"/></svg>我的赠品 / 试用装</div>
+      </div>
+
+      <p class="foot">© 盈熠堂中医养生</p>
+    </div>
+  </div>
+
+  <!-- ======== 悬浮按钮列（首页/预约/商城显示） ======== -->
+  <div class="float-col" id="floatCol">
+    <button class="fbtn" onclick="window.scrollTo({top:0,behavior:'smooth'})"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    <button class="fbtn"><svg viewBox="0 0 24 24"><path d="M14 5l6 6-6 6M20 11H9a5 5 0 00-5 5v2"/></svg></button>
+    <button class="fbtn red"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></button>
+    <button class="fbtn red"><svg viewBox="0 0 24 24"><path d="M9 8a7 5.5 0 106.6 8.9L20 18l-1.2-3.2A5.5 5.5 0 0019 13.5C19 10.5 15.4 8 11 8H9z" transform="translate(-2,-2.5) scale(1.05)"/></svg></button>
+  </div>
+
+  <!-- ======== 本店产品 子页 ======== -->
+  <div class="subpage" id="storePage">
+    <div class="navbar" style="position:relative;">
+      <div class="titlebar">
+        <h1>本店产品</h1>
+        <div class="capsule" style="position:absolute;right:12px;">
+          <span onclick="closeStore()" style="cursor:pointer;"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="#333" stroke="none"/></svg></span>
+        </div>
+      </div>
+      <div class="searchbar" style="padding-top:2px;padding-bottom:10px;">
+        <div class="sbox">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input placeholder="请输入商品名称">
+        </div>
+      </div>
+    </div>
+    <div class="store-body">
+      <div class="side" id="sideBar">
+        <div class="on">全部</div><div>食药同源</div><div>水晶</div><div>养生零食</div><div>经汤类</div><div>外用</div><div>膏方</div><div>保健课</div><div>艾灸</div><div>阿胶</div><div>代购产品</div><div>代餐</div><div>燕窝</div><div>丸类</div><div>参类</div><div>火灸</div><div>其他</div>
+      </div>
+      <div class="store-list" id="storeList"></div>
+    </div>
+    <div class="float-cart"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.6 11h10.2L20 8H6"/></svg></div>
+  </div>
+
+  <!-- ======== 客户数据详情（订单/卡项/优惠券/消息） ======== -->
+  <div class="subpage" id="custPage">
+    <div class="navbar" style="position:relative;">
+      <div class="titlebar">
+        <h1 id="custTitle">详情</h1>
+        <div class="capsule" style="position:absolute;right:12px;">
+          <span onclick="closeCust()" style="cursor:pointer;"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="#333" stroke="none"/></svg></span>
+        </div>
+      </div>
+    </div>
+    <div class="store-list" id="custList" style="padding:10px 12px 80px;"></div>
+  </div>
+
+  <!-- ======== 会员档案（全部会员，可搜索/切换） ======== -->
+  <div class="subpage" id="memberPage">
+    <div class="navbar" style="position:relative;">
+      <div class="titlebar">
+        <h1>会员档案</h1>
+        <div class="capsule" style="position:absolute;right:12px;">
+          <span onclick="closeMemberPage()" style="cursor:pointer;"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="#333" stroke="none"/></svg></span>
+        </div>
+      </div>
+      <div class="searchbar" style="padding-top:2px;padding-bottom:10px;">
+        <div class="sbox">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="memberSearch" placeholder="搜索姓名 / 手机号" oninput="renderMemberList()">
+        </div>
+      </div>
+    </div>
+    <div class="store-list" id="memberList" style="padding:10px 12px 80px;"></div>
+  </div>
+
+  <!-- ======== 底部TabBar ======== -->
+  <div class="tabbar">
+    <div class="tab on" data-i="0" onclick="switchTab(0)">
+      <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-5v-6h-4v6H5a1 1 0 01-1-1z"/></svg>首页
+    </div>
+    <div class="tab" data-i="1" onclick="switchTab(1)">
+      <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>预约咨询
+    </div>
+    <div class="tab" data-i="2" onclick="switchTab(2)">
+      <svg viewBox="0 0 24 24"><path d="M4 8l2-4h12l2 4M4 8v11a1 1 0 001 1h14a1 1 0 001-1V8M4 8h16M9 12h6"/></svg>养生商城
+    </div>
+    <div class="tab" data-i="3" onclick="switchTab(3)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>直播
+    </div>
+    <div class="tab" data-i="4" onclick="switchTab(4)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>我的
+    </div>
+  </div>
+
+  <!-- ======== 沉浸式直播间大屏 ======== -->
+  <div class="live-stage" id="liveStage">
+    <div class="ls-top">
+      <div class="ls-title" id="lsTitle">直播间</div>
+      <div class="ls-count" id="lsCount">0 人在线</div>
+      <button class="ls-btn" id="lsShopBtn" onclick="toggleShop()" title="直播商品">🛍</button>
+      <button class="ls-btn" id="lsFitBtn" onclick="toggleStageFit()" title="铺满 / 完整">⤢</button>
+      <button class="ls-btn" onclick="toggleStageFullscreen()" title="全屏">⛶</button>
+      <button class="ls-btn" onclick="toggleStageSound()" title="声音">🔊</button>
+      <button class="ls-btn" onclick="toggleDanmakuVisible()" title="弹幕开关">弹</button>
+      <button class="ls-btn" onclick="closeLiveStage()" title="退出">✕</button>
+    </div>
+    <div class="ls-body" id="stageVideoWrap">
+      <div class="ls-dm" id="lsDanmaku"></div>
+      <div class="ls-hint" id="lsHint">正在连接直播…</div>
+    </div>
+    <div class="ls-bottom">
+      <input id="lsDmInput" placeholder="发条弹幕，和主播互动…" maxlength="60"
+        onkeydown="if(event.key==='Enter'){sendDm();}">
+      <button class="ls-send" onclick="sendDm()">发送</button>
+    </div>
+    <!-- 直播商品抽屉 -->
+    <div class="ls-shop" id="lsShop">
+      <div class="ls-shop-head">直播商品 <em id="lsShopN"></em>
+        <button onclick="toggleShop(false)">收起</button>
+      </div>
+      <div id="lsShopList"><div class="shop-empty">主播还没挂商品</div></div>
+    </div>
+  </div>
+</div>
+
+<script src="products.js"></script>
+<script src="customers.js"></script>
+<script>
+  var titles = ["盈熠堂", "预约", "盈熠堂", "直播", "会员卡"];
+  var pages = ["page-home", "page-book", "page-mall", "page-live", "page-me"];
+
+  function switchTab(i) {
+    closeStore();
+    closeCust();
+    closeMemberPage();
+    if (typeof closeLiveStage === "function") closeLiveStage();   // 切 Tab 时先退出直播间大屏
+    document.querySelectorAll(".page").forEach(function (p) { p.classList.remove("active"); });
+    document.getElementById(pages[i]).classList.add("active");
+    document.querySelectorAll(".tabbar .tab").forEach(function (t, k) { t.classList.toggle("on", k === i); });
+    document.getElementById("navTitle").textContent = titles[i];
+    document.getElementById("floatCol").style.display = (i === 4) ? "none" : "flex";
+    window.scrollTo(0, 0);
+    if (i === 3) refreshLive();   // 切到直播 tab 时拉取最新真实状态
+    else { // 离开直播 tab：停止 WebRTC 接收，避免空耗连接
+      if (_liveVC.now) { try { _liveVC.now.stop(); } catch (e) {} _liveVC.now = null; }
+      _liveNowRoomId = null;
+    }
+  }
+
+  function showVideo() {
+    switchTab(0);
+    setTimeout(function () {
+      document.getElementById("videoSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  }
+
+  function openLive() { switchTab(3); }
+  function showToast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.classList.remove("show"); }, 1800);
+  }
+
+  function openStore() { document.getElementById("storePage").classList.add("show"); }
+  function closeStore() { document.getElementById("storePage").classList.remove("show"); }
+
+  // ===== 预约项目数据（每周每日） =====
+  var BK_PH = '<div class="bk-img ph"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-4 4 3 4-5 5 6"/></svg><span>项目图</span></div>';
+  function bkImg(src) {
+    return '<div class="bk-img"><img src="' + src + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:6px;" ' +
+      'onerror="this.parentNode.classList.add(\'ph\');this.innerHTML=\'<svg viewBox=&quot;0 0 24 24&quot;><rect x=&quot;3&quot; y=&quot;4&quot; width=&quot;18&quot; height=&quot;16&quot; rx=&quot;2&quot;/><path d=&quot;M3 15l5-4 4 3 4-5 5 6&quot;/></svg><span>项目图</span>\';this.style.display=\'none\';"></div>';
+  }
+  // s: [开始,第二档,末档] 时段示例；range:true 显示 10:00~14:00 整段
+  var bookingFull = [
+    {n:"健康咨询",p:"550",s:["10:00","11:00","14:00"],img:"img/svc-consult.png",cat:"保健类"},
+    {n:"三伏贴",p:"150",s:["10:00","11:00","14:00"],img:"img/svc-patch.png",cat:"本草类"},
+    {n:"大付汤药",p:"140",s:["10:00","11:00","14:00"],img:"img/decoction.png",cat:"本草类"},
+    {n:"耳部刮痧",p:"200",s:["10:00","10:20","14:40"],img:"img/svc-guasha.png",cat:"保健类"},
+    {n:"线上研合单次课",p:"388",was:"588",s:["10:00","11:00","14:00"],img:"img/course.png",cat:"保健类"},
+    {n:"火灸卡单次服务费",p:"600",s:["10:00","10:30","14:30"],img:"img/fire.png",cat:"器械类"},
+    {n:"体态调整",p:"1980",s:["10:00","11:00","14:00"],img:"img/svc-tuina.png",cat:"保健类"},
+    {n:"艾灸卡单次服务费",p:"400",s:["10:00","11:00","14:00"],img:"img/moxa.png",cat:"器械类"},
+    {n:"贴耳穴",p:"150",s:["10:00","11:00","14:00"],img:"img/svc-patch.png",cat:"本草类"},
+    {n:"小付汤药",p:"100",s:["10:00","11:00","14:00"],img:"img/decoction.png",cat:"本草类"},
+    {n:"传统针灸",p:"400",s:["10:00","11:00","14:00"],img:"img/svc-needle.png",cat:"器械类"},
+    {n:"非会员半月药茶",p:"300",s:["10:00","11:00","14:00"],img:"img/svc-tea.png",cat:"药食同源类"},
+    {n:"蝉拔",p:"400",s:["10:00","11:00","14:00"],img:"img/svc-cup.png",cat:"器械类"},
+    {n:"火灸",p:"600",s:["10:00","11:00","14:00"],img:"img/fire.png",cat:"器械类"},
+    {n:"代煎服务费/付",p:"10",s:["10:00","11:00","14:00"],img:"img/decoction.png",cat:"本草类"},
+    {n:"单次诊费",p:"150",s:["10:00","11:00","14:00"],img:"img/svc-consult.png",cat:"保健类"},
+    {n:"会员半月药茶",p:"280",s:["10:00","11:00","14:00"],img:"img/svc-tea.png",cat:"药食同源类"},
+    {n:"疗愈房间费（私拍不发）",p:"300",was:"999",s:["10:00","11:00","14:00"],img:"img/svc-room.png",cat:"保健类"},
+    {n:"单次理疗服务",p:"400",was:"400",range:true,s:["10:00","14:00"],img:"img/svc-tuina.png",cat:"保健类"},
+    {n:"正骨",p:"600",was:"1000",range:true,s:["10:00","14:00"],img:"img/svc-tuina.png",cat:"保健类"},
+    {n:"徒手驻颜",p:"300",was:"500",range:true,s:["10:00","14:00"],img:"img/svc-tuina.png",cat:"保健类"},
+    {n:"单次艾灸",p:"300",was:"400",s:["10:00","11:00","21:00"],img:"img/moxa.png",cat:"器械类"},
+    {n:"单次罐疗",p:"300",was:"400",s:["10:00","10:30","21:30"],img:"img/svc-cup.png",cat:"器械类"}
+  ];
+  // 每周三只有这两项（按名称筛选，避免受顺序调整影响）
+  var bookingWed = bookingFull.filter(function (it) { return it.n === "单次艾灸" || it.n === "单次罐疗"; });
+
+  function bkCard(it) {
+    var slots = it.range
+      ? "<span>" + it.s[0] + "~" + it.s[1] + "</span>"
+      : "<span>" + it.s[0] + "</span><span>" + it.s[1] + '</span><span class="dot">···</span><span>' + it.s[2] + "</span><span>多时段</span>";
+    var was = it.was ? '<span class="was">¥' + it.was + "</span>" : "";
+    return '<div class="bk-card" data-n="' + escapeHtml(it.n) + '">' + (it.img ? bkImg(it.img) : BK_PH) +
+      '<div class="bk-info"><h3>' + it.n + '</h3><div class="slots">' + slots +
+      '</div><div class="bk-bottom"><span class="price">¥' + it.p + was +
+      '</span><button class="btn-book">预约</button></div></div></div>';
+  }
+
+  // 当前选中的日期/星期/分类（周三只排两项，按 data-weekday 判定，不写死具体日期）
+  function bookingCurDate() {
+    var on = document.querySelector("#dateBar .d-item.on");
+    return on ? (on.getAttribute("data-d") || "") : "";
+  }
+  function bookingCurWeekday() {
+    var on = document.querySelector("#dateBar .d-item.on");
+    return on ? (on.getAttribute("data-weekday") || "") : "";
+  }
+  function bookingCurCat() {
+    var on = document.querySelector("#bookTabs .cat.on");
+    return on ? (on.textContent || "").trim() : "全部";
+  }
+  function renderBook(date, cat) {
+    // 周三优先：先按星期取基础集合，再按分类过滤（顺序不能反）
+    var base = (bookingCurWeekday() === "3") ? bookingWed : bookingFull;
+    var list = base;
+    if (cat && cat !== "全部") {
+      list = base.filter(function (it) { return it.cat === cat; });
+    }
+    var box = document.getElementById("bookList");
+    if (!list.length) {
+      box.innerHTML = '<div class="cust-empty">该分类今日暂无可预约项目</div>';
+      return;
+    }
+    box.innerHTML = list.map(bkCard).join("");
+  }
+  renderBook("10.20"); // 默认选中周二
+
+  // 日期选择（联动预约项目列表，保持当前分类筛选）
+  document.querySelectorAll("#dateBar .d-item").forEach(function (d) {
+    d.addEventListener("click", function () {
+      document.querySelectorAll("#dateBar .d-item").forEach(function (x) { x.classList.remove("on"); });
+      d.classList.add("on");
+      renderBook(d.dataset.d, bookingCurCat());
+    });
+  });
+
+  // 分类 tab：商品列表（商城）保持原逻辑——只变色
+  [["mallTabs"]].forEach(function (ids) {
+    var box = document.getElementById(ids[0]);
+    box.querySelectorAll(".cat").forEach(function (c) {
+      c.addEventListener("click", function () {
+        box.querySelectorAll(".cat").forEach(function (x) { x.classList.remove("on"); });
+        c.classList.add("on");
+      });
+    });
+  });
+
+  // 分类 tab：预约列表——变色 + 真实过滤
+  (function () {
+    var box = document.getElementById("bookTabs");
+    if (!box) return;
+    box.querySelectorAll(".cat").forEach(function (c) {
+      c.addEventListener("click", function () {
+        box.querySelectorAll(".cat").forEach(function (x) { x.classList.remove("on"); });
+        c.classList.add("on");
+        renderBook(bookingCurDate(), (c.textContent || "").trim());
+      });
+    });
+  })();
+
+  // ===== 商品渲染（数据驱动，来源 products.js） =====
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (m) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+    });
+  }
+  function pdImg(p) {
+    if (p.image) {
+      return '<div class="pd-img"><img src="' + escapeHtml(p.image) +
+        '" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:6px;" ' +
+        'onerror="this.parentNode.classList.add(\'ph\');this.innerHTML=\'<svg viewBox=&quot;0 0 24 24&quot;><rect x=&quot;3&quot; y=&quot;4&quot; width=&quot;18&quot; height=&quot;16&quot; rx=&quot;2&quot;/><path d=&quot;M3 15l5-4 4 3 4-5 5 6&quot;/></svg><span>商品图</span>\';this.style.display=\'none\';"></div>';
+    }
+    return '<div class="pd-img ph"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-4 4 3 4-5 5 6"/></svg><span>商品图</span></div>';
+  }
+  function pdCard(p) {
+    var was = (p.marketPrice && Number(p.marketPrice) > 0 && Number(p.marketPrice) !== Number(p.price))
+      ? '<span class="was">¥' + p.marketPrice + '</span>' : "";
+    var stock = Number(p.stock);
+    var out = !(stock > 0);
+    var stockTag = out
+      ? '<div class="pd-stock out">已售罄</div>'
+      : (stock <= 5 ? '<div class="pd-stock">仅剩 ' + stock + ' 件</div>' : '<div class="pd-stock">库存 ' + stock + '</div>');
+    return '<div class="pd-card' + (out ? ' sold-out' : '') + '" data-id="' + escapeHtml(p.id) + '">' + pdImg(p) +
+      '<div class="pd-info"><h3>' + escapeHtml(p.name) + '</h3>' + stockTag +
+      '<div class="pd-bottom"><span class="price">¥' + p.price + was +
+      '</span><button class="cart-btn"' + (out ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.6 11h10.2L20 8H6"/></svg></button></div></div></div>';
+  }
+  var _curMallCat = "全部", _curStoreCat = "全部";
+  function renderMall(cat) {
+    _curMallCat = cat || "全部";
+    var list = (!cat || cat === "全部") ? PRODUCTS : PRODUCTS.filter(function (p) { return p.cat === cat; });
+    document.getElementById("mallList").innerHTML = list.map(pdCard).join("");
+  }
+  function renderStore(cat) {
+    _curStoreCat = cat || "全部";
+    var list = (!cat || cat === "全部") ? PRODUCTS : PRODUCTS.filter(function (p) { return p.storeCat === cat; });
+    document.getElementById("storeList").innerHTML = list.map(pdCard).join("");
+  }
+  /* 商品以后台为准：启动时拉一次服务端商品，覆盖静态 products.js 的库存/价格/上下架 */
+  function syncProductsFromServer() {
+    fetch(liveApi("/api/app/products?limit=500")).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.list || !d.list.length) return;
+      var byId = {};
+      (window.PRODUCTS || []).forEach(function (p) { byId[String(p.id)] = p; });
+      var merged = [];
+      d.list.forEach(function (s) {
+        var p = byId[String(s.id)] || { id: s.id };
+        p.id = s.id;
+        p.name = s.name || p.name;
+        p.price = Number(s.price) || 0;
+        p.marketPrice = (s.market_price != null) ? Number(s.market_price) : p.marketPrice;
+        p.cat = s.cat || p.cat || "";
+        p.specs = s.specs || p.specs || "";
+        p.stock = Number(s.stock) || 0;
+        p.sold = Number(s.sold) || 0;
+        if (!p.storeCat) p.storeCat = p.cat;
+        merged.push(p);
+      });
+      window.PRODUCTS = merged;
+      try { renderMall(_curMallCat); } catch (e) { }
+      try { renderStore(_curStoreCat); } catch (e) { }
+    })["catch"](function () { });
+  }
+  // 商城分类点击
+  document.querySelectorAll("#mallTabs .cat").forEach(function (c) {
+    c.addEventListener("click", function () { renderMall(c.textContent.trim()); });
+  });
+  // 本店产品左侧栏点击
+  document.querySelectorAll("#sideBar div").forEach(function (s) {
+    s.addEventListener("click", function () { renderStore(s.textContent.trim()); });
+  });
+  renderMall("全部");
+  renderStore("全部");
+  // 用服务端库存/价格覆盖静态数据（后台改库存/上下架即时生效）
+  // 延后执行：LIVE_API 在本脚本靠后位置才赋值，立即调用会拼出 undefined 前缀
+  setTimeout(syncProductsFromServer, 0);
+
+  // ===== 客户（会员）数据渲染 =====
+  var CUST_TITLE = { orders: "我的订单", cards: "会员卡项", coupons: "我的优惠券", messages: "我的消息", pointsLog: "积分明细" };
+  function renderStats() {
+    var c = window.CUSTOMER || {};
+    document.getElementById("statBalance").textContent = (Number(c.balance) || 0) + "元";
+    document.getElementById("statPoints").textContent = Number(c.points) || 0;
+    document.getElementById("statCards").textContent = (c.cards || []).length;
+    var couponN = (c.coupons && c.coupons.length) ? c.coupons.filter(function (x) { return !x.used; }).length : (c.couponCount || 0);
+    document.getElementById("statCoupons").textContent = couponN;
+    document.getElementById("meName").textContent = c.name || "盈熠堂";
+    var meta = [c.phone, c.level].filter(Boolean).join(" · ");
+    document.getElementById("meMeta").textContent = meta || "点击切换会员";
+    var pa = Number(c.principal) || 0, ga = Number(c.gift) || 0;
+    document.getElementById("meBalance").textContent =
+      (pa || ga) ? ("本金 ¥" + pa + "　赠额 ¥" + ga + "　可用积分 " + (Number(c.points) || 0)) : "";
+  }
+  function custRowHTML(type, it) {
+    if (type === "orders") {
+      return '<div class="cust-row"><h3>' + escapeHtml(it.title || it.no || "订单") +
+        '</h3><div class="meta"><span class="tag">' + escapeHtml(it.status || "") + '</span>' +
+        '<span>' + escapeHtml(it.time || "") + '</span></div>' +
+        '<div class="meta"><span>单号 ' + escapeHtml(it.no || "") + '</span><span class="price">¥' + (it.price || 0) + '</span></div></div>';
+    }
+    if (type === "cards") {
+      var rights = (it.rights || []).map(function (x) {
+        return escapeHtml(x.name) + " " + (x.remain != null ? x.remain : "—") + "次" + (x.gift ? "(赠)" : "");
+      }).join("、");
+      var rightsLine = rights ? '<div class="meta" style="color:#666;">' + rights + '</div>' : "";
+      return '<div class="cust-row"><h3>' + escapeHtml(it.name || "卡项") +
+        '</h3><div class="meta"><span>剩余 ' + (it.remain != null ? it.remain : "-") + ' 次</span>' +
+        '<span>到期 ' + escapeHtml(it.expire || "——") + '</span></div>' + rightsLine + '</div>';
+    }
+    if (type === "coupons") {
+      return '<div class="cust-row"><h3>¥' + (it.amount || 0) + ' ' + escapeHtml(it.title || "优惠券") +
+        (it.used ? '<span class="tag" style="background:#eee;color:#999;">已使用</span>' : '') +
+        '</h3><div class="meta"><span>' + escapeHtml(it.condition || "") + '</span><span>到期 ' + escapeHtml(it.expire || "——") + '</span></div></div>';
+    }
+    if (type === "messages") {
+      return '<div class="cust-row"><h3>' + (it.read ? "" : '<span class="unread"></span>') + escapeHtml(it.title || "消息") +
+        '</h3><div class="meta" style="color:#666;">' + escapeHtml(it.content || "") + '</div>' +
+        '<div class="meta"><span>' + escapeHtml(it.time || "") + '</span></div></div>';
+    }
+    if (type === "pointsLog") {
+      var sign = (it.change >= 0 ? "+" : "");
+      return '<div class="cust-row"><h3>' + escapeHtml(it.title || "积分变动") +
+        '</h3><div class="meta"><span>' + escapeHtml(it.time || "") + '</span><span class="price">' + sign + (it.change || 0) + '</span></div></div>';
+    }
+    return "";
+  }
+  function renderCustomerList(type) {
+    var c = window.CUSTOMER || {};
+    var list = c[type] || [];
+    var html = list.length
+      ? list.map(function (it) { return custRowHTML(type, it); }).join("")
+      : '<div class="cust-empty">暂无' + (CUST_TITLE[type] || "数据") + '</div>';
+    document.getElementById("custList").innerHTML = html;
+    document.getElementById("custTitle").textContent = CUST_TITLE[type] || "详情";
+  }
+
+  /* ===== 19) 我的赠品 / 试用装：到店领取或随单赠送，领取后会员端同步显示 ===== */
+  function openMyGifts() {
+    document.getElementById("custTitle").textContent = "我的赠品 / 试用装";
+    var box = document.getElementById("custList");
+    box.innerHTML = '<div class="cust-empty">加载中…</div>';
+    document.getElementById("custPage").classList.add("show");
+    var PH = curPhone();
+    if (!PH) { box.innerHTML = loginPromptHTML(); return; }
+    fetch(liveApi("/api/my-gifts?phone=" + encodeURIComponent(PH))).then(function (r) { return r.json(); })
+      .then(function (d) {
+        var list = (d && d.list) || [];
+        if (!list.length) { box.innerHTML = '<div class="cust-empty">还没有赠品记录<br><span style="font-size:12px;">门店发放试用装后会在这里通知你</span></div>'; return; }
+        box.innerHTML = list.map(function (g) {
+          var got = g.status === "received";
+          return '<div style="margin:0 0 10px;padding:14px 16px;border-radius:12px;border:1px solid ' +
+              (got ? '#e5e5e5' : '#f0dcc6') + ';background:' + (got ? '#fafafa' : '#fffaf3') + ';">' +
+            '<div style="display:flex;align-items:center;gap:8px;">' +
+              '<b style="font-size:15px;">' + esc2(g.gift_name) + '</b>' +
+              '<span style="font-size:11px;padding:2px 8px;border-radius:10px;background:' + (got ? '#eee' : '#fde9d5') +
+                ';color:' + (got ? '#888' : '#a1621e') + ';">' + (got ? '已领取' : '待领取') + '</span></div>' +
+            '<div style="font-size:12.5px;color:#8a7a66;margin-top:6px;line-height:1.7;">' +
+              '数量：' + (g.qty || 1) + '　方式：' + (g.way === "with_order" ? '随单赠送' : '到店领取') + '<br>' +
+              '发放时间：' + esc2(String(g.issued_at || '').slice(0, 16)) +
+              (got ? '<br>领取时间：<b>' + esc2(String(g.received_at || '').slice(0, 16)) + '</b>' : '<br>请到店出示本页领取') +
+              '</div></div>';
+        }).join("");
+      })["catch"](function () { box.innerHTML = '<div class="cust-empty">加载失败</div>'; });
+  }
+
+  /* ===== 我的卡（真实数据，开卡后立即可见） ===== */
+  function openMyCards() {
+    document.getElementById("custTitle").textContent = "我的卡";
+    var box = document.getElementById("custList");
+    box.innerHTML = '<div class="cust-empty">加载中…</div>';
+    document.getElementById("custPage").classList.add("show");
+    var PH = curPhone();
+    if (!PH) { box.innerHTML = loginPromptHTML(); return; }
+    fetch(liveApi("/api/app/cards?phone=" + encodeURIComponent(PH))).then(function (r) { return r.json(); })
+      .then(function (d) {
+        var list = (d && d.list) || [];
+        if (!list.length) { box.innerHTML = '<div class="cust-empty">暂无会员卡</div>'; return; }
+        var ST = { active: "有效", expired: "已过期", used: "已用完", void: "已作废" };
+        box.innerHTML = list.map(function (c) {
+          var live = c.status === "active";
+          var cls = live ? "lb-live" : "lb-ended";
+          var rights = (c.rights || []).map(function (r) {
+            return '<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;">' +
+              '<span>' + esc2(r.name) + '</span><b style="color:#a32b2b;">剩 ' + (r.remain || 0) + ' / ' + (r.total || 0) + '</b></div>';
+          }).join("") || '<div style="font-size:12.5px;color:#999;">卡内未登记具体项目</div>';
+          return '<div style="margin:0 0 12px;border-radius:14px;padding:16px 18px;' +
+              'background:' + (live ? 'linear-gradient(135deg,#fffaf3,#f4e6d2)' : 'linear-gradient(135deg,#f5f5f5,#eaeaea)') + ';' +
+              'border:1px solid ' + (live ? '#eadcc6' : '#ddd') + ';box-shadow:0 3px 10px rgba(120,90,60,.08);">' +
+            '<div style="display:flex;align-items:center;gap:8px;">' +
+              '<b style="font-size:17px;color:#7a4326;">' + esc2(c.card_name) + '</b>' +
+              '<span class="lb ' + cls + '" style="font-size:11px;">' + (ST[c.status] || c.status) + '</span></div>' +
+            '<div style="font-size:12px;color:#8a7a66;margin:3px 0 10px;">' + esc2(c.card_type) + ' · 有效期 ' +
+              esc2(c.start_date || "-") + ' ~ ' + esc2(c.expire_date || "长期") + '</div>' +
+            '<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px;">' +
+              '<span style="font-size:12.5px;color:#8a7a66;">剩余次数</span>' +
+              '<b style="font-size:28px;color:#a32b2b;line-height:1;">' + (c.remain_times || 0) + '</b>' +
+              '<span style="font-size:13px;color:#8a7a66;">/ ' + (c.total_times || 0) + ' 次</span></div>' +
+            '<div style="border-top:1px dashed #dfcdb6;padding-top:8px;">' +
+              '<div style="font-size:12px;color:#8a7a66;margin-bottom:4px;">卡内包含</div>' + rights + '</div>' +
+            '</div>';
+        }).join("");
+      })["catch"](function () { box.innerHTML = '<div class="cust-empty">加载失败，请确认后端已启动</div>'; });
+  }
+
+  /* ===== 我的优惠券 ===== */
+  function openMyCoupons() {
+    document.getElementById("custTitle").textContent = "我的优惠券";
+    var box = document.getElementById("custList");
+    box.innerHTML = '<div class="cust-empty">加载中…</div>';
+    document.getElementById("custPage").classList.add("show");
+    var PH = curPhone();
+    if (!PH) { box.innerHTML = loginPromptHTML(); return; }
+    fetch(liveApi("/api/app/coupons?phone=" + encodeURIComponent(PH))).then(function (r) { return r.json(); })
+      .then(function (d) {
+        var list = (d && d.list) || [];
+        if (!list.length) { box.innerHTML = '<div class="cust-empty">暂无优惠券<br><span style="font-size:12px;color:#bbb;">门店发券后会出现在这里</span></div>'; return; }
+        var ST = { unused: "未使用", used: "已使用", expired: "已过期" };
+        window._myCoupons = list;   /* 30：以前把整条 JSON 塞进 onclick，券名里带引号/换行就点不开；改成按下标取 */
+        box.innerHTML = list.map(function (c, idx) {
+          var dead = c.status !== "unused";
+          return '<div onclick="showCouponDetailAt(' + idx + ')" style="display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid #f0f0f0;cursor:pointer;' + (dead ? 'opacity:.5;' : '') + '">' +
+            '<div style="width:78px;flex:none;text-align:center;border-right:1px dashed #e8ddc8;padding-right:10px;">' +
+              '<div style="font-size:20px;font-weight:700;color:#c0392b;">' + (c.type === 'discount' ? c.amount + '折' : '¥' + c.amount) + '</div>' +
+              '<div style="font-size:11px;color:#a08a6a;margin-top:3px;">' + (c.threshold ? ('满' + c.threshold) : '无门槛') + '</div></div>' +
+            '<div style="flex:1;min-width:0;">' +
+              '<div style="font-size:14px;font-weight:600;">' + esc2(c.name) + '</div>' +
+              '<div style="font-size:12px;color:#999;margin-top:4px;">' + esc2(c.start_date || '') + ' ~ ' + esc2(c.expire_date || '') + '</div>' +
+              '<div style="font-size:11.5px;color:' + (dead ? '#aaa' : '#c0392b') + ';margin-top:4px;">' + (ST[c.status] || c.status) + '</div>' +
+            '</div></div>';
+        }).join("");
+      })["catch"](function () { box.innerHTML = '<div class="cust-empty">加载失败</div>'; });
+  }
+
+  /* 优惠券详情：点卡片看面额/门槛/起止/状态/用法 */
+  function showCouponDetailAt(i) {
+    var list = window._myCoupons || [];
+    var c = list[Number(i)];
+    if (!c) { return; }
+    showCouponDetail(c);
+  }
+  function showCouponDetail(c) {
+    var face = c.type === 'discount' ? (c.amount + ' 折') : ('¥' + c.amount);
+    var ST = { unused: "未使用", used: "已使用", expired: "已过期" };
+    var box = document.getElementById("custList");
+    var rows = [
+      ["券名", c.name], ["面额", face],
+      ["使用门槛", c.threshold ? ("满 ¥" + c.threshold) : "无门槛"],
+      ["有效期", (c.start_date || "-") + " ~ " + (c.expire_date || "-")],
+      ["状态", ST[c.status] || c.status],
+      ["说明", c.status === "unused" ? "到店消费时出示，收银台可直接选用" : "此券已不可用"]
+    ];
+    box.innerHTML = '<div style="padding:14px;">' +
+      '<div style="font-size:22px;font-weight:700;color:#c0392b;">' + face + '</div>' +
+      '<div style="font-size:16px;font-weight:600;margin:6px 0 12px;">' + esc2(c.name) + '</div>' +
+      rows.map(function (r) {
+        return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed #eee;font-size:14px;">' +
+          '<div style="width:86px;color:#a08a6a;">' + r[0] + '</div><div style="flex:1;color:#333;">' + esc2(r[1] == null ? '-' : r[1]) + '</div></div>';
+      }).join('') +
+      '<div style="margin-top:16px;"><button onclick="openMyCoupons()" style="padding:10px 18px;border:1px solid #ddd;background:#fff;border-radius:8px;font-size:15px;">← 返回我的优惠券</button></div>' +
+      '</div>';
+    document.getElementById("custTitle").textContent = "优惠券详情";
+  }
+
+  /* ===== 我的服务日志（只读：主诉/诊断/处方，由门店录入） ===== */
+  function openMyServiceRecords() {
+    document.getElementById("custTitle").textContent = "服务日志";
+    var box = document.getElementById("custList");
+    box.innerHTML = '<div class="cust-empty">加载中…</div>';
+    document.getElementById("custPage").classList.add("show");
+    var PH = curPhone();
+    if (!PH) { box.innerHTML = loginPromptHTML(); return; }
+    fetch(liveApi("/api/app/service-records?phone=" + encodeURIComponent(PH)))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var list = (d && d.list) || [];
+        if (!list.length) {
+          box.innerHTML = '<div class="cust-empty">暂无服务日志<br><span style="font-size:12px;color:#bbb;">到店诊疗后，大夫录入的记录会出现在这里</span></div>';
+          return;
+        }
+        box.innerHTML = '<div style="padding:10px 14px 0;font-size:12px;color:#a08a6a;">仅供查看：记录由门店录入并署名，如需更正请联系门店</div>' +
+          list.map(function (r0) {
+            var rows = [["主诉", r0.chiefComplaint], ["诊断", r0.diagnosis], ["处方", r0.prescription]];
+            return '<div style="padding:12px 14px;border-bottom:1px solid #f0f0f0;">' +
+              '<div style="display:flex;align-items:center;gap:8px;">' +
+                '<b style="font-size:14px;">' + esc2(r0.category) + ' · ' + esc2(r0.recordNo || "") + '</b>' +
+                '<span style="margin-left:auto;font-size:11px;color:#aaa;">' + esc2(String(r0.createdAt || "").slice(0, 16)) + '</span></div>' +
+              rows.map(function (x) {
+                return x[1] ? '<div style="font-size:13px;color:#444;margin-top:6px;line-height:1.6;white-space:pre-wrap;"><span style="color:#a08a6a;">' + x[0] + '：</span>' + esc2(x[1]) + '</div>' : '';
+              }).join("") +
+              '<div style="font-size:11.5px;color:#bbb;margin-top:6px;">录入：' + esc2(r0.staffName || "-") + '</div>' +
+            '</div>';
+          }).join("");
+      })["catch"](function () { box.innerHTML = '<div class="cust-empty">加载失败，请确认后端已启动</div>'; });
+  }
+
+  /* ===== 物流查询（开单即生成，药房发运后补单号；自取也在这里看） ===== */
+  var SHIP_TXT = { created: "已建单", shipped: "已发货", transit: "运输中", signed: "已签收", returned: "已退回" };
+  function openLogistics() {
+    document.getElementById("custTitle").textContent = "物流查询";
+    var box = document.getElementById("custList");
+    box.innerHTML = '<div class="cust-empty">加载中…</div>';
+    document.getElementById("custPage").classList.add("show");
+    var PH = curPhone();
+    if (!PH) { box.innerHTML = loginPromptHTML(); return; }
+    fetch(liveApi("/api/app/shipments?phone=" + encodeURIComponent(PH)))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var list = (d && d.list) || [];
+        if (!list.length) { box.innerHTML = '<div class="cust-empty">暂无物流记录<br><span style="font-size:12px;color:#bbb;">开单后会自动出现在这里</span></div>'; return; }
+        box.innerHTML = list.map(function (s) {
+          var isPickup = s.delivery !== "express";
+          var stTxt = s.statusText || SHIP_TXT[s.status] || (s.status ? s.status : "待药房处理");
+          var color = s.status === "signed" ? "#888" : (s.status === "shipped" || s.status === "transit" ? "#c0392b" : "#8a6d3b");
+          return '<div style="padding:12px 14px;border-bottom:1px solid #f0f0f0;">' +
+            '<div style="display:flex;align-items:center;gap:8px;">' +
+              '<b style="font-size:14px;">' + esc2(s.company || (isPickup ? "到店自取" : "快递")) + '</b>' +
+              '<span style="font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid ' + color + ';color:' + color + ';">' +
+                esc2(stTxt) + '</span>' +
+              '<span style="margin-left:auto;font-size:11px;color:#aaa;">' + esc2(s.deliveryText || (isPickup ? "到店自取" : "快递配送")) + '</span>' +
+            '</div>' +
+            (s.tracking_no
+              ? '<div style="font-size:14px;color:#333;margin-top:6px;letter-spacing:.5px;">单号 ' + esc2(s.tracking_no) + '</div>'
+              : '<div style="font-size:12.5px;color:#999;margin-top:6px;">' + (isPickup ? "无需单号，凭手机号到店领取" : "快递单号待药房录入") + '</div>') +
+            '<div style="font-size:12.5px;color:#7a6a58;margin-top:6px;line-height:1.6;">' + esc2(s.last_info || "") + '</div>' +
+            '<div style="font-size:11.5px;color:#bbb;margin-top:4px;">处方 ' + esc2(s.rxNo || s.rx_no || "-") + ' · 更新 ' + esc2(s.updated_at || "") + '</div>' +
+          '</div>';
+        }).join("");
+      })["catch"](function () { box.innerHTML = '<div class="cust-empty">加载失败，请确认后端已启动</div>'; });
+  }
+
+  /* ===== 余额明细（真实会员数据；未登录给明确登录入口） ===== */
+  /* 余额明细：会员只能看，不能改（本金 / 赠额 / 余额 / 积分 + 流水） */
+  var TXN_TXT = { recharge: "充值", consume: "消费", refund: "退款", adjust: "调整", migrate: "数据校正" };
+  function openBalance() {
+    document.getElementById("custTitle").textContent = "余额明细";
+    var box = document.getElementById("custList");
+    document.getElementById("custPage").classList.add("show");
+    var PH = curPhone();
+    if (!PH) { box.innerHTML = loginPromptHTML("登录后可查看余额、赠额与积分"); return; }
+    box.innerHTML = '<div class="cust-empty">加载中…</div>';
+    memberApi("/api/app/wallet?phone=" + encodeURIComponent(PH)).then(function (d) {
+      if (!d || d.ok === false) {
+        box.innerHTML = '<div class="cust-empty">' + escapeHtml((d && d.message) || "加载失败") + '</div>';
+        return;
+      }
+      var w = d.wallet || {}, list = d.list || [];
+      function money(n) { return (Number(n) || 0).toFixed(2); }
+      var rows = [["本金", "¥" + money(w.principal)], ["赠额", "¥" + money(w.gift)],
+                  ["积分", String(Number(w.points) || 0)]];
+      box.innerHTML =
+        '<div style="padding:16px 14px;">' +
+          '<div style="font-size:13px;color:#8a6d3b;">' + escapeHtml(w.name || "会员") + ' · ' + escapeHtml(PH) + '</div>' +
+          '<div style="font-size:30px;font-weight:700;color:#c0392b;margin:10px 0 2px;">¥' + money(w.balance) + '</div>' +
+          '<div style="font-size:12px;color:#999;">可用余额（本金 + 赠额）</div>' +
+          '<div style="margin-top:14px;border-top:1px solid #f0f0f0;">' +
+            rows.map(function (r) {
+              return '<div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f7f7f7;font-size:14px;">' +
+                '<span style="color:#666;">' + r[0] + '</span><b>' + escapeHtml(r[1]) + '</b></div>';
+            }).join("") +
+          '</div>' +
+          '<div style="margin-top:16px;font-size:13px;color:#8a6d3b;font-weight:600;">余额流水</div>' +
+          (list.length ? list.map(function (t) {
+            /* 不再显示合并金额，直接按「本金变动 / 赠额变动」两行展示 */
+            var pD = Number(t.principal_delta) || 0, gD = Number(t.gift_delta) || 0;
+            var deltaHtml = "";
+            if (pD) deltaHtml += '<b style="color:' + (pD > 0 ? "#1e8e4e" : "#c0392b") + ';font-size:13px;">本金 ' + (pD > 0 ? "+" : "-") + money(Math.abs(pD)) + '</b>';
+            if (pD && gD) deltaHtml += '<br>';
+            if (gD) deltaHtml += '<b style="color:' + (gD > 0 ? "#1e8e4e" : "#c0392b") + ';font-size:13px;">赠额 ' + (gD > 0 ? "+" : "-") + money(Math.abs(gD)) + '</b>';
+            if (!pD && !gD) deltaHtml = '<span style="color:#999;font-size:12.5px;">无金额变动</span>';
+            return '<div style="padding:10px 0;border-bottom:1px solid #f7f7f7;">' +
+              '<div style="display:flex;justify-content:space-between;font-size:13.5px;">' +
+                '<span style="color:#333;">' + escapeHtml(TXN_TXT[t.type] || t.type) + (t.note ? ' · ' + escapeHtml(t.note) : '') + '</span>' +
+                '<span style="text-align:right;line-height:1.6;">' + deltaHtml + '</span></div>' +
+              '<div style="font-size:11.5px;color:#aaa;margin-top:3px;">' + escapeHtml(t.created_at || '') +
+                ' · 余额 ¥' + escapeHtml(money(t.balance_after)) + '</div></div>';
+          }).join("") : '<div class="cust-empty" style="padding:16px 0;">暂无流水</div>') +
+          '<div style="margin-top:14px;font-size:12px;color:#bbb;line-height:1.7;">余额由门店收银记录，会员端仅可查看。如有疑问请联系门店。</div>' +
+        '</div>';
+    })["catch"](function () {
+      box.innerHTML = '<div class="cust-empty">加载失败，请确认后端已启动</div>';
+    });
+  }
+
+  function openCustomerList(type) {
+    if (type === "orders") { renderMyOrders(); document.getElementById("custPage").classList.add("show"); return; }
+    renderCustomerList(type);
+    document.getElementById("custPage").classList.add("show");
+  }
+
+  /* ===== 会员登录（真实服务器会员，下单/预约归属本人） ===== */
+  var MY_PHONE = localStorage.getItem("yyt_my_phone") || "";
+  /* 当前登录手机号：MY_PHONE 与 window.CUSTOMER.phone 双通道兜底，
+     避免某条登录路径只设置了其中一个而误判「未登录」 */
+  function curPhone() {
+    var p = MY_PHONE || (window.CUSTOMER && window.CUSTOMER.phone) || "";
+    if (p && p !== MY_PHONE) { MY_PHONE = p; try { localStorage.setItem("yyt_my_phone", p); } catch (e) {} }
+    return p;
+  }
+  function loginPromptHTML(msg) {
+    return '<div class="cust-empty">' + (msg || "请先登录会员") +
+      '<br><a href="javascript:;" onclick="showMemberLogin()" style="color:#8a6d3b;font-size:13px;">立即登录 / 切换会员</a></div>';
+  }
+  /* 后端基址（统一入口）：优先部署时注入的 window.__YYT_ENV__，
+     其次后端 /api/app/config 下发的 API_BASE_URL（读 server/.env），
+     都没有则回退：file:// 直开 → 本机 8788；由后端托管 → 同源相对路径。 */
+  function apiBase() {
+    if (typeof LIVE_API === "string" && LIVE_API) return LIVE_API;
+    var inj = (window.__YYT_ENV__ && (window.__YYT_ENV__.API_BASE_URL || window.__YYT_ENV__.apiBaseUrl)) || "";
+    if (inj) return String(inj).replace(/\/+$/, "");
+    return (location.protocol === "file:") ? "http://localhost:8788" : "";
+  }
+  function memberApi(path, method, body) {
+    var opt = { method: method || "GET", headers: { "Content-Type": "application/json" } };
+    if (body) opt.body = JSON.stringify(body);
+    return fetch(apiBase() + path, opt)
+      .then(function (r) { return r.json(); });
+  }
+  function applyMember(m) {
+    window.CUSTOMER = Object.assign({}, window.CUSTOMER || {}, {
+      name: m.name, phone: m.phone, level: m.level, balance: m.balance,
+      principal: m.principal, gift: m.gift, points: m.points, cards: m.cards || []
+    });
+    MY_PHONE = m.phone || "";
+    localStorage.setItem("yyt_my_phone", MY_PHONE);
+    if (typeof renderStats === "function") renderStats();
+  }
+  function showMemberLogin() {
+    document.getElementById("custList").innerHTML =
+      '<div style="padding:16px;"><h3 style="margin:0 0 10px;">会员登录</h3>' +
+      '<div style="font-size:13px;color:#888;margin-bottom:10px;">输入手机号登录为真实会员，之后下单与预约都会记入你的账户（后台账单/预约情况可见）。</div>' +
+      '<input id="mlPhone" placeholder="会员手机号" value="' + escapeHtml(MY_PHONE) + '" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px;">' +
+      '<button onclick="doMemberLogin()" style="width:100%;padding:11px;border:none;border-radius:8px;background:#8a6d3b;color:#fff;font-size:15px;">登录</button></div>';
+    document.getElementById("custTitle").textContent = "会员登录";
+    document.getElementById("custPage").classList.add("show");
+  }
+  function doMemberLogin() {
+    var phone = (document.getElementById("mlPhone").value || "").trim();
+    if (!phone) { showToast("请输入手机号"); return; }
+    memberApi("/api/app/login", "POST", { phone: phone }).then(function (d) {
+      if (!d.ok) { showToast(d.message || "登录失败"); return; }
+      applyMember(d.member); closeCust();
+      showToast("已登录：" + (d.member.name || phone));
+    }).catch(function () { showToast("网络错误"); });
+  }
+  function autoLogin() {
+    var p = curPhone();
+    if (!p) return;
+    memberApi("/api/app/login", "POST", { phone: p }).then(function (d) {
+      if (d && d.ok) applyMember(d.member);
+    }).catch(function () {});
+  }
+  /* ===== 商城购买（真实下单，写入服务器账单） ===== */
+  /* ===== 购买（支持选券抵扣） ===== */
+  var _BUY = { p: null, qty: 1, coupons: [], selected: 0 };
+  function cpDeduct(c, amt) {
+    amt = Math.max(0, Number(amt) || 0);
+    if (!c) return 0;
+    if (c.type === "discount") {
+      var rate = Math.min(10, Math.max(0.1, Number(c.amount) || 10)) / 10;
+      return Number((amt - amt * rate).toFixed(2));
+    }
+    if (c.type === "gift") return 0;
+    return Number(Math.min(amt, Number(c.amount) || 0).toFixed(2));
+  }
+  function cpFace(c) {
+    if (c.type === "discount") return c.amount + "折";
+    if (c.type === "gift") return "赠品";
+    return "¥" + c.amount;
+  }
+  function openBuy(id, roomId) {
+    var p = (window.PRODUCTS || []).filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!p) { showToast("商品不存在"); return; }
+    if (!(Number(p.stock) > 0)) { showToast("「" + p.name + "」已售罄，门店补货后即可购买"); return; }
+    _BUY = { p: p, qty: 1, coupons: [], selected: 0, roomId: roomId || null };
+    var PH = curPhone();
+    document.getElementById("custList").innerHTML =
+      '<div style="padding:16px 14px 20px;">' +
+        '<h3 style="margin:0 0 6px;">' + escapeHtml(p.name) + '</h3>' +
+        '<div style="color:#c0392b;font-size:18px;font-weight:700;">¥' + p.price + '</div>' +
+        '<div style="font-size:12.5px;color:#888;margin:6px 0 14px;">' +
+          (PH ? ("当前账户：" + escapeHtml((window.CUSTOMER && window.CUSTOMER.name) || PH)) : "未登录，将记为非会员订单") + '</div>' +
+
+        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">' +
+          '<span style="font-size:14px;color:#555;">数量</span>' +
+          '<button onclick="buyQtyStep(-1)" style="width:32px;height:32px;border:1px solid #ddd;background:#fff;border-radius:8px;font-size:16px;">−</button>' +
+          '<input id="buyQty" type="number" value="1" min="1" max="" + (Number(p.stock) || 1) + "" oninput="buyQtyChange()" style="width:64px;height:32px;text-align:center;border:1px solid #ddd;border-radius:8px;font-size:15px;">' +
+          '<button onclick="buyQtyStep(1)" style="width:32px;height:32px;border:1px solid #ddd;background:#fff;border-radius:8px;font-size:16px;">+</button>' +
+        '</div>' +
+
+        '<div style="border:1px solid #f0e6d6;border-radius:10px;padding:10px 12px;margin-bottom:12px;background:#fffdf8;">' +
+          '<div style="display:flex;align-items:center;margin-bottom:8px;">' +
+            '<b style="font-size:14px;">优惠券</b>' +
+            '<span id="buyCpCount" style="font-size:11.5px;color:#a08a6a;margin-left:6px;"></span>' +
+          '</div>' +
+          '<div id="buyCoupons" style="font-size:13px;color:#999;">' + (PH ? "加载中…" : "登录会员后可使用优惠券") + '</div>' +
+        '</div>' +
+
+        '<div id="buySum" style="font-size:13.5px;color:#555;line-height:1.9;margin-bottom:12px;"></div>' +
+        '<button id="buyBtn" onclick="doBuy()" style="width:100%;padding:13px;border:none;border-radius:10px;background:#8a6d3b;color:#fff;font-size:16px;">确认购买</button>' +
+        '<div style="margin-top:10px;text-align:center;">' +
+          '<a href="javascript:;" onclick="showMemberLogin()" style="font-size:12px;color:#8a6d3b;">登录 / 切换会员</a></div>' +
+      '</div>';
+    document.getElementById("custTitle").textContent = "购买商品";
+    document.getElementById("custPage").classList.add("show");
+    buyRecalc();
+    if (!PH) { document.getElementById("buyCpCount").textContent = ""; return; }
+    memberApi("/api/app/usable-coupons?phone=" + encodeURIComponent(PH) + "&amount=" + buyAmount()).then(function (d) {
+      _BUY.coupons = (d && d.list) || [];
+      var usable = _BUY.coupons.filter(function (c) { return c.status === "unused" && Number(c.threshold || 0) <= buyAmount() && cpDeduct(c, buyAmount()) > 0; });
+      document.getElementById("buyCpCount").textContent = "可用 " + usable.length + " 张";
+      // 默认不自动选，避免用户不知情被扣券
+      buyRenderCoupons();
+      buyRecalc();
+    })["catch"](function () {
+      document.getElementById("buyCoupons").innerHTML = '<span style="color:#bbb;">优惠券加载失败</span>';
+    });
+  }
+  function buyAmount() {
+    var p = _BUY.p; if (!p) return 0;
+    return Number(((Number(p.price) || 0) * _BUY.qty).toFixed(2));
+  }
+  function buyQtyStep(d) {
+    var el = document.getElementById("buyQty");
+    var max = Math.max(1, Number(_BUY.p && _BUY.p.stock) || 1);
+    var v = Math.min(max, Math.max(1, (Number(el.value) || 1) + d));
+    if (d > 0 && v === max && (Number(el.value) || 1) === max) showToast("库存仅剩 " + max + " 件");
+    el.value = v; buyQtyChange();
+  }
+  function buyQtyChange() {
+    var el = document.getElementById("buyQty");
+    var maxQty = Math.max(1, Number(_BUY.p && _BUY.p.stock) || 1);
+    var want = Math.max(1, Number(el.value) || 1);
+    _BUY.qty = Math.min(maxQty, want);
+    el.value = _BUY.qty;   // 回写：0/负数/清空归一为 1，超出库存则截到库存
+    if (want > maxQty) showToast("库存仅剩 " + maxQty + " 件");
+    // 门槛可能不再满足，取消当前选择
+    var sel = _BUY.coupons.filter(function (c) { return c.id === _BUY.selected; })[0];
+    if (sel && (Number(sel.threshold || 0) > buyAmount() || cpDeduct(sel, buyAmount()) <= 0)) _BUY.selected = 0;
+    buyRenderCoupons(); buyRecalc();
+  }
+  function buyPickCoupon(id) {
+    _BUY.selected = id;
+    buyRenderCoupons(); buyRecalc();
+  }
+  function buyRenderCoupons() {
+    var box = document.getElementById("buyCoupons");
+    if (!box) return;
+    var amt = buyAmount();
+    if (!_BUY.coupons.length) { box.innerHTML = '<span style="color:#bbb;">暂无优惠券</span>'; return; }
+    var rows = ['<label style="display:flex;align-items:center;gap:8px;padding:7px 0;cursor:pointer;">' +
+      '<input type="radio" name="buyCp" value="0" ' + (_BUY.selected === 0 ? "checked" : "") + ' onchange="buyPickCoupon(0)">' +
+      '<span style="color:#666;">不使用优惠券</span></label>'];
+    _BUY.coupons.forEach(function (c) {
+      var ded = cpDeduct(c, amt);
+      var reached = Number(c.threshold || 0) <= amt;
+      var ok = c.status === "unused" && reached && ded > 0;
+      var reason = c.status === "used" ? "已使用" : (c.status === "expired" ? "已过期" :
+        (!reached ? "满 " + c.threshold + " 元可用" : (ded <= 0 ? "赠品类券" : "")));
+      rows.push('<label style="display:flex;align-items:center;gap:8px;padding:7px 0;cursor:' + (ok ? "pointer" : "not-allowed") + ';' + (ok ? "" : "opacity:.45;") + '">' +
+        '<input type="radio" name="buyCp" value="' + c.id + '" ' + (_BUY.selected === c.id ? "checked" : "") +
+          (ok ? ' onchange="buyPickCoupon(' + c.id + ')"' : " disabled") + '>' +
+        '<span style="background:#c0392b;color:#fff;border-radius:4px;padding:1px 6px;font-size:11.5px;">' + escapeHtml(cpFace(c)) + '</span>' +
+        '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#333;">' + escapeHtml(c.name) + '</span>' +
+        '<span style="font-size:12px;color:' + (ok ? "#c0392b" : "#aaa") + ';">' +
+          (ok ? ("-" + ded.toFixed(2)) : escapeHtml(reason)) + '</span></label>');
+    });
+    box.innerHTML = rows.join("");
+  }
+  function buyRecalc() {
+    var amt = buyAmount();
+    var sel = _BUY.coupons.filter(function (c) { return c.id === _BUY.selected; })[0];
+    var ded = sel ? cpDeduct(sel, amt) : 0;
+    if (ded > amt) ded = amt;
+    var pay = Number((amt - ded).toFixed(2));
+    var box = document.getElementById("buySum");
+    if (!box) return;
+    box.innerHTML =
+      '商品金额 <span style="float:right;">¥' + amt.toFixed(2) + '</span><br>' +
+      '优惠券抵扣 <span style="float:right;color:#c0392b;">-¥' + ded.toFixed(2) + '</span>' +
+      (sel ? '<div style="font-size:12px;color:#a08a6a;clear:both;">已选用：' + escapeHtml(sel.name) + '</div>' : '') +
+      '<div style="clear:both;border-top:1px dashed #eee;margin:8px 0;"></div>' +
+      '应付 <b style="float:right;color:#c0392b;font-size:18px;">¥' + pay.toFixed(2) + '</b><div style="clear:both;"></div>';
+    _BUY.pay = pay; _BUY.discount = ded;
+  }
+  /* ===== 支付：统一走 /api/pay/unifiedorder（未配置微信参数时自动 Mock） ===== */
+  var ORDER_STATUS_TXT = { pending: "待支付", paid: "已支付", canceled: "已取消", done: "已完成", shipped: "已发货" };
+  /** 支付成功结果页：订单号 / 实付 / 优惠 / 数量，附「查看订单」「继续逛逛」
+   *  以前这里直接 closeCust() 回首页，用户看不到任何凭证，像"点了没反应" */
+  function buySuccess(opt) {
+    var p = _BUY.p || {};
+    var qty = Number(opt.qty) || _BUY.qty || 1;
+    var paid = Number(opt.paid != null ? opt.paid : buyAmount()) || 0;
+    var origin = Number(p.price || 0) * qty;
+    var cut = Math.max(0, Number((origin - paid).toFixed(2)));
+    var mockTip = opt.mock ? '<div style="margin-top:10px;font-size:12.5px;color:#a08a6a;line-height:1.7;background:#fffaf1;border:1px dashed #ecd9b8;border-radius:8px;padding:8px 10px;">' +
+      '当前未接入真实微信支付，本单按「已收款」记账（未实际扣款）。正式上线后此处为微信支付结果。</div>' : '';
+    document.getElementById("custTitle").textContent = "支付结果";
+    document.getElementById("custList").innerHTML =
+      '<div style="padding:22px 16px 30px;text-align:center;">' +
+        '<div style="width:62px;height:62px;border-radius:50%;background:#eaf6ee;color:#2e7d32;font-size:32px;line-height:62px;margin:0 auto 10px;">✓</div>' +
+        '<div style="font-size:19px;font-weight:700;">支付成功</div>' +
+        '<div style="font-size:28px;font-weight:700;color:#c0392b;margin-top:6px;">¥' + paid.toFixed(2) + '</div>' +
+        '<div style="margin-top:14px;border-top:1px solid #f0ece4;padding-top:12px;text-align:left;font-size:14px;color:#555;line-height:2;">' +
+          '<div style="display:flex;justify-content:space-between;"><span>商品</span><span style="color:#222;">' + escapeHtml(p.name || "-") + ' ×' + qty + '</span></div>' +
+          (cut > 0 ? '<div style="display:flex;justify-content:space-between;"><span>优惠券抵扣</span><span style="color:#c0392b;">−¥' + cut.toFixed(2) + '</span></div>' : '') +
+          '<div style="display:flex;justify-content:space-between;"><span>订单号</span><span style="color:#222;font-size:13px;">' + escapeHtml(opt.orderNo || "-") + '</span></div>' +
+          '<div style="display:flex;justify-content:space-between;"><span>下单时间</span><span style="color:#222;font-size:13px;">' + escapeHtml(opt.time || "") + '</span></div>' +
+        '</div>' +
+        mockTip +
+        '<button onclick="renderMyOrders()" style="width:100%;margin-top:18px;padding:13px;border:none;border-radius:10px;background:#8a6d3b;color:#fff;font-size:16px;">查看我的订单</button>' +
+        '<button onclick="closeCust()" style="width:100%;margin-top:9px;padding:12px;border:1px solid #e2d6c3;border-radius:10px;background:#fff;color:#6b5433;font-size:15px;">继续逛逛</button>' +
+        '<div style="margin-top:12px;font-size:12px;color:#aaa;">提示：商品到店自提，或由门店安排配送</div>' +
+      '</div>';
+    /* 付款后积分/余额会变，静默刷新一下会员信息（失败不影响页面） */
+    try { if (curPhone()) memberApi("/api/app/login", "POST", { phone: curPhone() }).then(function (r) { if (r && r.ok) applyMember(r.member); })['catch'](function () { }); } catch (e) { }
+  }
+
+  function nowText() {
+    var t = new Date();
+    function p2(x) { return ("0" + x).slice(-2); }
+    return t.getFullYear() + "-" + p2(t.getMonth() + 1) + "-" + p2(t.getDate()) + " " + p2(t.getHours()) + ":" + p2(t.getMinutes());
+  }
+
+  function doBuy() {
+    var p = _BUY.p;
+    if (!p) { showToast("请重新打开商品"); return; }
+    var qty = Math.max(1, Number((document.getElementById("buyQty") || {}).value) || 1);
+    var btn = document.getElementById("buyBtn");
+    if (btn && btn.disabled) return;
+    if (btn) { btn.disabled = true; btn.textContent = "支付处理中…"; }
+    function restore() { if (btn) { btn.disabled = false; btn.textContent = "确认购买"; } }
+
+    memberApi("/api/pay/unifiedorder", "POST", {
+      type: "mall",
+      productId: String(p.id), qty: qty, phone: curPhone(), couponId: _BUY.selected || 0,
+      roomId: _BUY.roomId || null,
+      // 真实微信支付需要 openid（公众号网页授权后写入本地）；Mock 模式不校验
+      openid: (function () { try { return localStorage.getItem("yyt_openid") || ""; } catch (e) { return ""; } })()
+    }).then(function (d) {
+      if (!d.ok) { restore(); showToast(d.message || "下单失败"); return; }
+      if (d.alreadyPaid) { closeCust(); showToast("该订单已支付"); return; }
+
+      /* ---- Mock 模式：调用后端模拟支付，等价于收到微信异步回调 ---- */
+      if (d.mock) {
+        /* 订单号字段各接口叫法不一，统一兼容，避免 undefined 传给 mock-pay */
+        var mockNo = d.orderNo || d.order_no || (d.order && (d.order.order_no || d.order.orderNo)) || "";
+        if (!mockNo) { restore(); showToast("下单失败：后端没有返回订单号"); return; }
+        return memberApi("/api/pay/mock-pay", "POST", { orderNo: mockNo })
+          .then(function (r) {
+            return memberApi("/api/pay/status?orderNo=" + encodeURIComponent(mockNo)).then(function (s) {
+              if (r && r.ok === false) { restore(); showToast(r.message || "模拟支付失败"); return; }
+              if (s && !s.paid) {
+                /* 没置为已支付就别报成功，老老实实说明状态 */
+                restore();
+                showToast("支付未完成，当前状态：" + ((s && s.status) || "未知"));
+                return;
+              }
+              buySuccess({ orderNo: mockNo, qty: qty, paid: d.amount, fakeAmount: d.amount, mock: true, time: nowText() });
+            });
+          });
+      }
+
+      /* ---- 真实模式：微信 JSAPI 支付 ---- */
+      if (!d.payParams) { restore(); showToast("未取得支付参数，请在微信内打开本页"); return; }
+      invokeWxPay(d.payParams, d.orderNo, function (paid, msg) {
+        if (paid) buySuccess({ orderNo: d.orderNo, qty: qty, paid: d.amount, mock: false, time: nowText() });
+        else { restore(); showToast(msg || "支付未完成"); }
+      });
+    })["catch"](function () { restore(); showToast("网络错误"); });
+  }
+
+  /* H5 调起微信 JSAPI 支付（仅微信内置浏览器可用；其它环境明确提示，不伪造成功） */
+  function invokeWxPay(params, orderNo, cb) {
+    var done = false;
+    function finish(okPay, msg) { if (done) return; done = true; cb(okPay, msg); }
+    function doInvoke() {
+      if (typeof WeixinJSBridge === "undefined") { finish(false, "当前环境不支持微信支付，请在微信内打开本页"); return; }
+      try {
+        WeixinJSBridge.invoke("getBrandWCPayRequest", params, function (res) {
+          var m = (res && res.err_msg) || "";
+          if (m === "get_brand_wcpay_request:ok") finish(true);
+          else if (m === "get_brand_wcpay_request:cancel") finish(false, "已取消支付");
+          else finish(false, m || "支付失败");
+        });
+      } catch (e) { finish(false, "调起支付失败：" + e.message); }
+    }
+    if (typeof WeixinJSBridge !== "undefined") { doInvoke(); return; }
+    if (document.addEventListener) {
+      document.addEventListener("WeixinJSBridgeReady", doInvoke, false);
+      setTimeout(function () {
+        if (!done && typeof WeixinJSBridge === "undefined") {
+          finish(false, "请在微信内打开本页完成支付（当前浏览器不支持 JSAPI 支付）");
+        }
+      }, 1500);
+      return;
+    }
+    finish(false, "请在微信内打开本页完成支付");
+  }
+  /* ===== 预约（真实提交，后台「预约情况」可见） ===== */
+  function openBooking(name) {
+    var t = new Date();
+    var dstr = t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2);
+    document.getElementById("custList").innerHTML =
+      '<div style="padding:16px;"><h3 style="margin:0 0 10px;">预约：' + escapeHtml(name) + '</h3>' +
+      '<div style="margin-bottom:10px;">日期：<input id="bkDateIn" type="date" value="' + dstr + '" style="padding:8px;border:1px solid #ddd;border-radius:6px;"></div>' +
+      '<div style="margin-bottom:10px;">时间：<input id="bkTimeIn" type="text" value="10:00" style="padding:8px;border:1px solid #ddd;border-radius:6px;width:120px;"></div>' +
+      '<div style="margin-bottom:10px;">备注：<input id="bkNoteIn" type="text" placeholder="选填" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"></div>' +
+      '<div style="font-size:12px;color:#888;margin-bottom:10px;">' +
+        (curPhone() ? ("预约人：" + escapeHtml((window.CUSTOMER && window.CUSTOMER.name) || curPhone())) : "未登录会员，可在「我的 → 登录/切换会员」登录") + '</div>' +
+      '<button class="btn-do-book" data-name="' + escapeHtml(name || "") + '" style="width:100%;padding:12px;border:none;border-radius:8px;background:#8a6d3b;color:#fff;font-size:16px;">提交预约</button></div>';
+    document.getElementById("custTitle").textContent = "提交预约";
+    document.getElementById("custPage").classList.add("show");
+  }
+  function doBooking(name) {
+    var date = (document.getElementById("bkDateIn").value || "").trim();
+    var time = (document.getElementById("bkTimeIn").value || "").trim();
+    var note = (document.getElementById("bkNoteIn").value || "").trim();
+    if (!date) { showToast("请选择预约日期"); return; }
+    memberApi("/api/app/bookings", "POST", { phone: curPhone(), service: name, date: date, time: time, note: note })
+      .then(function (d) {
+        if (!d.ok) { showToast(d.message || "提交失败"); return; }
+        closeCust(); showToast("✓ 预约已提交，后台「预约情况」可见");
+      }).catch(function () { showToast("网络错误"); });
+  }
+  /* ===== 我的订单（真实服务器订单） ===== */
+  function renderMyOrders() {
+    document.getElementById("custTitle").textContent = "我的订单";
+    var PH = curPhone();
+    if (!PH) { document.getElementById("custList").innerHTML = loginPromptHTML("请先登录会员以查看订单"); return; }
+    document.getElementById("custList").innerHTML = '<div class="cust-empty">加载中…</div>';
+    memberApi("/api/app/orders?phone=" + encodeURIComponent(PH)).then(function (d) {
+      var list = (d && d.list) || [];
+      document.getElementById("custList").innerHTML = list.length
+        ? list.map(function (o) {
+            var rf = o.refund_status || "none";
+            var rfTxt = { applied: "退款审核中", approved: "已退款", rejected: "退款被拒绝" }[rf] || "";
+            var canRefund = (rf === "none" && o.status !== "canceled");
+            return '<div style="padding:12px 0;border-bottom:1px solid #f0f0f0;">' +
+              '<div style="font-weight:600;">' + escapeHtml(o.product_name || o.product_id) + ' ×' + o.qty +
+                (rfTxt ? '<span style="margin-left:6px;font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid #c0392b;color:#c0392b;">' + rfTxt + '</span>' : '') + '</div>' +
+              '<div style="font-size:12px;color:#888;margin-top:4px;">' + escapeHtml(o.order_no) + ' · 实付 ¥' + o.amount +
+                ((Number(o.discount) || 0) > 0 ? ('（原价 ¥' + Number(o.original_amount || o.amount).toFixed(2) + '，券抵 ¥' + Number(o.discount).toFixed(2) + '）') : '') +
+                ' · ' + escapeHtml(ORDER_STATUS_TXT[o.status] || o.status) + '</div>' +
+              ((o.coupon_name) ? '<div style="font-size:12px;color:#c0392b;margin-top:2px;">用券：' + escapeHtml(o.coupon_name) + '</div>' : '') +
+              (rf === "rejected" && o.refund_note ? '<div style="font-size:12px;color:#999;margin-top:2px;">门店说明：' + escapeHtml(o.refund_note) + '</div>' : '') +
+              '<div style="font-size:12px;color:#aaa;margin-top:2px;">' + escapeHtml(o.created_at) + '</div>' +
+              (canRefund ? '<div style="margin-top:8px;"><button class="btn-open-refund" data-no="' + escapeHtml(o.order_no) + '" data-amount="' + escapeHtml(o.amount) + '" style="padding:7px 16px;border:1px solid #c0392b;background:#fff;color:#c0392b;border-radius:16px;font-size:12.5px;">申请退款</button></div>' : '') +
+              '</div>';
+          }).join("")
+        : '<div class="cust-empty">暂无订单</div>';
+    }).catch(function () { document.getElementById("custList").innerHTML = '<div class="cust-empty">加载失败</div>'; });
+  }
+  /* ===== 申请退款（会员端，提交后由后台审核） ===== */
+  function openRefundForm(orderNo, amount) {
+    document.getElementById("custTitle").textContent = "申请退款";
+    document.getElementById("custList").innerHTML =
+      '<div style="padding:16px 14px;">' +
+        '<div style="font-size:13px;color:#666;margin-bottom:4px;">订单号：' + escapeHtml(orderNo) + '</div>' +
+        '<div style="font-size:13px;color:#666;margin-bottom:12px;">退款金额：<b style="color:#c0392b;">¥' + escapeHtml(amount) + '</b>（以门店审核为准）</div>' +
+        '<div style="font-size:13px;color:#333;margin-bottom:6px;">退款原因</div>' +
+        '<textarea id="refundReason" rows="4" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px;box-sizing:border-box;" placeholder="请说明退款原因，例如：拍错 / 不需要了 / 与描述不符"></textarea>' +
+        '<button class="btn-do-refund" data-no="' + escapeHtml(orderNo) + '" style="margin-top:12px;width:100%;padding:12px;border:none;border-radius:10px;background:#c0392b;color:#fff;font-size:15px;">提交退款申请</button>' +
+        '<button onclick="renderMyOrders()" style="margin-top:8px;width:100%;padding:11px;border:1px solid #ddd;background:#fff;border-radius:10px;font-size:14px;">返回订单列表</button>' +
+      '</div>';
+    document.getElementById("custPage").classList.add("show");
+  }
+  function submitRefund(orderNo) {
+    var t = document.getElementById("refundReason");
+    var reason = ((t && t.value) || "").trim();
+    if (!reason) { showToast("请填写退款原因"); return; }
+    memberApi("/api/app/refund", "POST", { phone: curPhone(), orderNo: orderNo, reason: reason })
+      .then(function (d) {
+        if (!d.ok) { showToast(d.message || "提交失败"); return; }
+        showToast("✓ 退款申请已提交，等待门店处理");
+        renderMyOrders();
+      })["catch"](function () { showToast("网络错误"); });
+  }
+
+  /* 点击绑定：商城商品 → 购买；预约按钮 → 提交预约 */
+  ["mallList", "storeList"].forEach(function (id) {
+    var box = document.getElementById(id);
+    if (box) box.addEventListener("click", function (e) {
+      var card = e.target && e.target.closest ? e.target.closest(".pd-card") : null;
+      if (!card) return;
+      if (card.className.indexOf("sold-out") >= 0) { showToast("该商品已售罄，门店补货后即可购买"); return; }
+      openBuy(card.getAttribute("data-id"));
+    });
+  });
+  var _bl = document.getElementById("bookList");
+  if (_bl) _bl.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(".btn-book") : null;
+    if (!b) return;
+    var card = b.closest(".bk-card");
+    openBooking((card && card.getAttribute("data-n")) || "到店服务");
+  });
+  /* 弹层内按钮：提交预约 / 直播间商品下单 / 申请退款 —— data-* + 事件委托，避免把字符串拼进 onclick */
+  var _cl = document.getElementById("custList");
+  if (_cl) _cl.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var dbook = t.closest(".btn-do-book");
+    if (dbook) { doBooking(dbook.getAttribute("data-name") || ""); return; }
+    var oref = t.closest(".btn-open-refund");
+    if (oref) { openRefundForm(oref.getAttribute("data-no"), oref.getAttribute("data-amount")); return; }
+    var sref = t.closest(".btn-do-refund");
+    if (sref) { submitRefund(sref.getAttribute("data-no")); return; }
+  });
+  /* 直播大屏商品抽屉的「购买」 */
+  var _sl = document.getElementById("lsShopList");
+  if (_sl) _sl.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(".shop-buy-btn") : null;
+    if (b) buyFromStage(b.getAttribute("data-id"));
+  });
+  autoLogin();
+  function closeCust() {
+    document.getElementById("custPage").classList.remove("show");
+    document.getElementById("custPage").classList.remove("over-stage");
+    if (_liveVC.modal) { try { _liveVC.modal.stop(); } catch (e) {} _liveVC.modal = null; }
+  }
+
+  // ===== 直播：状态全部取自后端真实接口，不做任何模拟 =====
+  // 环境配置：优先 window.__YYT_ENV__（部署时注入），其次 /api/app/config（后端 .env），
+  // 都没有则回退：file:// 直开 → 本机 8788；由后端托管 → 同源相对路径
+  var APP_ENV = window.__YYT_ENV__ || {};
+  var LIVE_API = (function () {
+    var c = APP_ENV.API_BASE_URL || APP_ENV.apiBaseUrl || "";
+    if (c) return String(c).replace(/\/+$/, "");
+    return (location.protocol === "file:") ? "http://localhost:8788" : "";
+  })();
+  var WS_BASE = APP_ENV.WS_URL || APP_ENV.wsUrl || "";
+  function liveApi(path) { return LIVE_API + path; }
+
+  /* 启动时向后端确认环境（.env 里的 API_BASE_URL / WS 地址 / 支付是否 Mock） */
+  var _payMock = false;
+  function loadAppConfig() {
+    return fetch(liveApi("/api/app/config"))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || d.ok === false) return false;
+        var b = String(d.apiBaseUrl || "").replace(/\/+$/, "");
+        var w = String(d.wsUrl || "").replace(/\/+$/, "");
+        var changed = false;
+        if (b && b !== LIVE_API) { LIVE_API = b; changed = true; }
+        if (w) WS_BASE = w;
+        if (d.payMock != null) _payMock = !!d.payMock;
+        return changed;
+      })["catch"](function () { return false; });
+  }
+
+  var hlsReady = null;
+  function ensureHls() {
+    if (hlsReady) return hlsReady;
+    // 安卓/Chrome 原生不支持 m3u8，按需加载 hls.js；加载失败则给出直链，不伪造画面
+    hlsReady = new Promise(function (resolve) {
+      if (window.Hls && window.Hls.isSupported()) return resolve(window.Hls);
+      var s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
+      s.onload = function () { resolve(window.Hls && window.Hls.isSupported() ? window.Hls : null); };
+      s.onerror = function () { resolve(null); };
+      document.head.appendChild(s);
+    });
+    return hlsReady;
+  }
+  function esc2(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  function durText(sec) {
+    if (sec == null) return "";
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s2 = sec % 60;
+    return (h ? h + "小时" : "") + (m ? m + "分" : "") + s2 + "秒";
+  }
+  var STATUS_TEXT = { idle: "未开播", live: "直播中", ended: "已结束" };
+
+  function liveVideoBox(room, slot) {
+    slot = slot || "now";
+    var vidId = slot === "modal" ? "liveVideoModal" : "liveVideo";
+    var stId = slot === "modal" ? "liveStatusModal" : "liveStatus";
+    if (room.webrtc) {
+      // 本地 WebRTC：画面由后台摄像头经 WebRTC 直传，无云播放地址
+      return '<div class="video-box" style="margin:0;aspect-ratio:16/9;cursor:pointer;background:#000;" onclick="openLiveStage(event)">' +
+        '<video id="' + vidId + '" playsinline webkit-playsinline autoplay muted ' +
+        'style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;"></video>' +
+        '<button class="live-sound" id="' + vidId + 'Sound" onclick="liveToggleSound(\'' + vidId + '\',event)">🔇 开启声音</button>' +
+        '<div id="' + stId + '" class="live-status">正在连接本地直播信令…</div>' +
+        '<button class="ls-enter" onclick="openLiveStage(event)">⛶ 进入直播间</button>' +
+        '<span class="video-time">本地直播</span></div>';
+    }
+    // 云端 HLS：只有在服务商确认真实在播时才渲染播放器与真实地址
+    var urls = room.playUrls || [];
+    var hls = urls.filter(function (u) { return u.protocol === "HLS"; })[0];
+    var noteId = slot === "modal" ? "livePlayNoteModal" : "livePlayNote";
+    var urlsId = slot === "modal" ? "liveUrlsModal" : "liveUrls";
+    return '<div class="video-box" style="margin:8px 12px 4px;aspect-ratio:16/9;cursor:default;background:#000;">' +
+      '<video id="' + vidId + '" playsinline webkit-playsinline controls autoplay muted ' +
+      'style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;"></video>' +
+      '<span class="video-time">直播中</span></div>' +
+      '<div id="' + noteId + '" style="margin:0 14px 10px;font-size:12px;color:#999;">正在加载真实直播画面…</div>' +
+      '<script type="application/json" id="' + urlsId + '">' +
+        JSON.stringify({ hls: hls ? hls.url : "", all: urls }).replace(/</g, '\\u003c') +
+      '<\/script>';
+  }
+
+  function liveToggleSound(vidId, ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();   // 点声音按钮不要顺带进入大屏
+    var v = document.getElementById(vidId);
+    var b = document.getElementById(vidId + "Sound");
+    if (!v || !b) return;
+    v.muted = !v.muted;
+    b.textContent = v.muted ? "🔇 开启声音" : "🔊 已开启声音";
+    if (!v.muted) v.play().catch(function () {});
+  }
+
+  // ====== 本地 WebRTC 观众端：连接信令、接收主播真实媒体流 ======
+  var _liveVC = { now: null, modal: null };
+  var _liveNowRoomId = null;
+  function liveWsUrl() {
+    if (WS_BASE) return String(WS_BASE).replace(/\/+$/, "") + "/ws";
+    if (LIVE_API) return String(LIVE_API).replace(/^http/i, "ws").replace(/\/+$/, "") + "/ws";
+    if (location.protocol === "file:") return "ws://localhost:8788/ws";
+    return (location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + "/ws";
+  }
+  function connectWebRTC(videoEl, statusEl, roomId, hooks) {
+    var stopped = false, pc = null, ws = null, pendingIce = [], remoteSet = false, reconnectTimer = null, curBc = null, failCount = 0;
+    var selfId = null;
+    hooks = hooks || {};
+    function fireCount(n) { if (hooks.onCount) hooks.onCount(n); }
+    function fireDm(m) { if (hooks.onDanmaku) hooks.onDanmaku(m); }
+    function setStatus(t, cls) { if (statusEl) { statusEl.textContent = t; statusEl.className = "live-status" + (cls ? " " + cls : ""); } }
+    function newPC() {
+      var p = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+      p.ontrack = function (e) {
+        var s = (e.streams && e.streams[0]) || new MediaStream([e.track]);
+        if (videoEl) {
+          videoEl.srcObject = s;
+          var pr = videoEl.play();
+          if (pr && pr["catch"]) {
+            pr["catch"](function () {
+              // 自动播放被拦（通常是"带声音自动播放"策略）：退回静音播放，并提示点声音按钮
+              try { videoEl.muted = true; videoEl.play(); } catch (e2) {}
+              setStatus("已连接，点右上角 🔊 开启声音", "warn");
+            });
+          }
+        }
+        var hasVideo = false;
+        try { hasVideo = s.getVideoTracks().length > 0; } catch (e3) {}
+        setStatus(hasVideo ? "正在播放主播真实画面" : "只收到音频，主播可能没开画面", hasVideo ? "on" : "warn");
+      };
+      p.onicecandidate = function (e) {
+        if (e.candidate && ws && ws.readyState === 1) {
+          ws.send(JSON.stringify({ type: "ice", toBroadcaster: curBc, candidate: e.candidate }));
+        }
+      };
+      p.oniceconnectionstatechange = function () {
+        var st = p.iceConnectionState;
+        if (st === "checking") {
+          setStatus("正在建立媒体通道…", "warn");
+          // 看门狗：8 秒还没通，多半是代理/VPN 拦了局域网 UDP，或两端不在同一网络
+          clearTimeout(p.__wd);
+          p.__wd = setTimeout(function () {
+            if (pc === p && (p.iceConnectionState === "checking" || p.iceConnectionState === "new")) {
+              setStatus("媒体通道 8 秒未连通：请检查是否开了代理/VPN，或改用 127.0.0.1 打开", "warn");
+            }
+          }, 8000);
+        } else if (st === "connected" || st === "completed") {
+          clearTimeout(p.__wd);
+        }
+        else if (st === "failed") {
+          setStatus("媒体通道建立失败（ICE failed），正在重连…", "warn");
+          cleanupPC();
+          if (ws) { try { ws.close(); } catch (e) {} }
+        }
+      };
+      p.onconnectionstatechange = function () {
+        if (p.connectionState === "failed") {
+          // 协商失败：彻底重建（关掉 WS 触发重连，让主播端重新发 offer），比 restartIce 更可靠
+          setStatus("画面连接失败，正在重建…", "warn");
+          cleanupPC();
+          if (ws) { try { ws.close(); } catch (e) {} }
+        } else if (p.connectionState === "disconnected") {
+          setStatus("画面连接不稳定，尝试恢复…", "warn");
+        } else if (p.connectionState === "connected") {
+          setStatus("正在播放主播真实画面", "on");
+        }
+      };
+      return p;
+    }
+    function cleanupPC() { if (pc) { try { pc.close(); } catch (e) {} } pc = null; remoteSet = false; pendingIce = []; if (videoEl) videoEl.srcObject = null; }
+    function connect() {
+      if (stopped) return;
+      try { ws = new WebSocket(liveWsUrl()); } catch (e) { scheduleReconnect(); return; }
+      ws.onopen = function () {
+        failCount = 0;
+        ws.send(JSON.stringify({ type: "join", role: "viewer", roomId: roomId }));
+        setStatus("已连接信令，等待主播开播…", "");
+      };
+      ws.onmessage = function (ev) {
+        var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+        if (m.type === "joined") {
+          if (m.id != null) { selfId = m.id; _liveNowSelfId = m.id; }
+          fireCount(m.viewerCount || 0);
+        }
+        else if (m.type === "broadcaster-online") { setStatus("主播已上线，等待画面…", ""); fireCount(m.viewerCount || 0); }
+        else if (m.type === "broadcaster-offline") { setStatus("主播暂未开播或已结束", "off"); cleanupPC(); }
+        else if (m.type === "danmaku") { fireDm(m); }
+        else if (m.type === "offer") {
+          curBc = m.fromBroadcaster;
+          if (!pc) pc = newPC();
+          pc.setRemoteDescription(new RTCSessionDescription(m.sdp)).then(function () {
+            remoteSet = true;
+            while (pendingIce.length) { var c = pendingIce.shift(); pc.addIceCandidate(c).catch(function () {}); }
+            return pc.createAnswer();
+          }).then(function (ans) { return pc.setLocalDescription(ans); }).then(function () {
+            ws.send(JSON.stringify({ type: "answer", toBroadcaster: curBc, sdp: pc.localDescription }));
+          }).catch(function (e) { setStatus("协商失败：" + e.message, "warn"); });
+        }
+        else if (m.type === "ice") {
+          if (pc && remoteSet) pc.addIceCandidate(m.candidate).catch(function () {});
+          else pendingIce.push(m.candidate);
+        }
+        else if (m.type === "error") { setStatus("信令错误：" + (m.message || ""), "off"); }
+        else if (m.type === "force-ended") { setStatus("直播已被主播结束", "off"); cleanupPC(); try { ws.close(); } catch (e) {} }
+      };
+      ws.onclose = function () {
+        if (stopped) return;
+        failCount++;
+        // 连续失败说明后端没起来（或被关掉了），给出可操作的提示，而不是一直含糊地"重连中"
+        if (failCount >= 3) setStatus("连不上后端服务（localhost:8788 未运行），请先启动服务", "off");
+        else setStatus("信令断开，正在重连…", "warn");
+        scheduleReconnect();
+      };
+      ws.onerror = function () {};
+    }
+    function scheduleReconnect() { if (stopped || reconnectTimer) return; reconnectTimer = setTimeout(function () { reconnectTimer = null; connect(); }, 2000); }
+    connect();
+    return {
+      roomId: roomId,
+      isOpen: function () { return !!ws && ws.readyState === 1; },
+      sendDanmaku: function (text, name) {
+        if (!ws || ws.readyState !== 1) return false;
+        try { ws.send(JSON.stringify({ type: "danmaku", text: text, name: name || "" })); return true; }
+        catch (e) { return false; }
+      },
+      stop: function () { stopped = true; if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; } cleanupPC(); if (ws) { try { ws.close(); } catch (e) {} } }
+    };
+  }
+  function startWebRTC(room, slot) {
+    /* 微信内置浏览器（X5/WKWebView）不支持 WebRTC 拉流，硬连只会报错卡住 */
+    if (/MicroMessenger/i.test(navigator.userAgent) && room && room.webrtc) {
+      showToast("微信内暂不支持 WebRTC 直播，请在小程序内观看或使用外部浏览器");
+      var se = document.getElementById(slot === "modal" ? "liveStatusModal" : "liveStatus");
+      if (se) se.textContent = "微信内无法播放（WebRTC），请用 Safari / Chrome 打开";
+      return;
+    }
+    slot = slot || "now";
+    if (_liveVC[slot] && _liveVC[slot].roomId === room.id) return; // 已连接同一直播间，避免重建
+    if (_liveVC[slot]) { try { _liveVC[slot].stop(); } catch (e) {} _liveVC[slot] = null; }
+    var vidId = slot === "modal" ? "liveVideoModal" : "liveVideo";
+    var stId = slot === "modal" ? "liveStatusModal" : "liveStatus";
+    var videoEl = document.getElementById(vidId), statusEl = document.getElementById(stId);
+    if (!videoEl) return;
+    _liveVC[slot] = connectWebRTC(videoEl, statusEl, room.id, slot === "modal" ? null : LIVE_HOOKS);
+  }
+
+  /* ===== 沉浸式直播间大屏：放大 / 全屏 / 横屏 / 弹幕 ===== */
+  var _liveNowSelfId = null, _liveNowRoom = null, _stageHome = null, _stageTimer = null, _dmLane = 0, _dmOn = true;
+  var LIVE_HOOKS = {
+    onCount: function (n) {
+      var el = document.getElementById("lsCount");
+      if (el) el.textContent = (n || 0) + " 人";   // 顶部按钮变大后留出空间
+    },
+    onDanmaku: function (m) { pushDanmaku(m); }
+  };
+  function pushDanmaku(m) {
+    var box = document.getElementById("lsDanmaku");
+    if (!box) return;
+    var stage = document.getElementById("liveStage");
+    if (!stage || !stage.classList.contains("on")) return;   // 没进直播间就不堆积弹幕
+    var text = String(m.text || "").trim();
+    if (!text) return;
+    var el = document.createElement("div");
+    var mine = (m.from != null && m.from === _liveNowSelfId);
+    el.className = "dm-item" + (mine ? " me" : "") + (m.role === "broadcaster" ? " anchor" : "");
+    el.textContent = (m.name ? m.name + "：" : "") + text;
+    box.appendChild(el);
+    var lanes = 4;
+    var h = box.clientHeight || 200;
+    el.style.top = (10 + (_dmLane % lanes) * Math.max(26, Math.round(h / (lanes + 2)))) + "px";
+    _dmLane++;
+    var w = el.offsetWidth || 120;
+    var dist = (box.clientWidth || 380) + w + 12;
+    var dur = 6000 + Math.min(4000, text.length * 60);
+    var done = function () { if (el.parentNode) el.parentNode.removeChild(el); };
+    if (el.animate) {
+      var a = el.animate(
+        [{ transform: "translateX(0px)" }, { transform: "translateX(" + (-dist) + "px)" }],
+        { duration: dur, easing: "linear", fill: "forwards" });
+      if (a && a.finished) { a.finished.then(done).catch(done); } else { setTimeout(done, dur + 400); }
+    } else { setTimeout(done, dur + 400); }
+  }
+  function sendDm() {
+    var inp = document.getElementById("lsDmInput");
+    if (!inp) return;
+    var text = (inp.value || "").trim();
+    if (!text) { showToast("说点什么吧"); return; }
+    var c = _liveVC.now;
+    if (!c || !c.isOpen || !c.isOpen()) { showToast("信令未连接，稍后再试"); return; }
+    var name = (window.CUSTOMER && window.CUSTOMER.name) || (curPhone() ? ("会员" + String(curPhone()).slice(-4)) : "观众");
+    if (!c.sendDanmaku(text, name)) { showToast("发送失败，请重试"); return; }
+    inp.value = "";
+  }
+  function openLiveStage(ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    // 若直播间详情弹窗开着，先关掉它，统一用页面里的播放器进大屏
+    var cp = document.getElementById("custPage");
+    if (cp && cp.classList.contains("show")) closeCust();
+    var stage = document.getElementById("liveStage"), wrap = document.getElementById("stageVideoWrap");
+    var v = document.getElementById("liveVideo");
+    if (!stage || !wrap) return;
+    if (!v) { showToast("当前没有可观看的直播，主播开播后再试"); return; }
+    try { window.scrollTo(0, 0); } catch (e) {}   // 大屏是铺满手机框的绝对定位层，先回到顶部再进
+    if (!_stageHome) _stageHome = { parent: v.parentNode, next: v.nextSibling };
+    wrap.appendChild(v);                 // 复用同一条连接与同一个 video 元素，画面不中断
+    v.muted = false;                     // 用户主动进入直播间，允许出声
+    v.play().catch(function () {});
+    var t = document.getElementById("lsTitle");
+    if (t) t.textContent = (_liveNowRoom && _liveNowRoom.title) || "直播间";
+    stage.classList.add("on", "fit-cover");     // 默认铺满，进来即满屏
+    var fb = document.getElementById("lsFitBtn"); if (fb) fb.textContent = "⤢";
+    // 一次到位：进入直播间就自动全屏 + 尝试横屏锁定（都在这次点击手势内完成，不会被拦截）
+    try {
+      if (!document.fullscreenElement && stage.requestFullscreen) {
+        var pf = stage.requestFullscreen();
+        if (pf && pf["catch"]) pf["catch"](function () { /* 桌面可能不允许，忽略 */ });
+      }
+    } catch (e) {}
+    // 注意：不锁横屏 —— 按要求保持竖屏，靠 fit-cover 让画面铺满
+    loadStageShop((_liveNowRoom && _liveNowRoom.id) || _liveNowRoomId);
+    syncStageInfo();
+    if (!_stageTimer) _stageTimer = setInterval(syncStageInfo, 1500);
+  }
+  /* ===== 直播间商品：加载 / 渲染 / 购买 ===== */
+  var _stageShop = [];
+  function loadStageShop(roomId) {
+    _stageShop = [];
+    var box = document.getElementById("lsShopList");
+    if (box) box.innerHTML = '<div class="shop-empty">加载商品中…</div>';
+    if (!roomId) { if (box) box.innerHTML = '<div class="shop-empty">主播还没挂商品</div>'; return; }
+    fetch(liveApi("/api/live/rooms/" + roomId + "/public")).then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok || !d.room) return;
+        _stageShop = d.room.products || [];
+        renderStageShop();
+      })["catch"](function () {
+        if (box) box.innerHTML = '<div class="shop-empty">商品加载失败</div>';
+      });
+  }
+  function stageProductImage(id) {
+    var p = (window.PRODUCTS || []).filter(function (x) { return String(x.id) === String(id); })[0];
+    return (p && p.image) || "";
+  }
+  function renderStageShop() {
+    var n = document.getElementById("lsShopN");
+    if (n) n.textContent = _stageShop.length ? "共 " + _stageShop.length + " 件" : "";
+    var btn = document.getElementById("lsShopBtn");
+    if (btn) btn.textContent = _stageShop.length ? "🛍" + _stageShop.length : "🛍";
+    var box = document.getElementById("lsShopList");
+    if (!box) return;
+    if (!_stageShop.length) { box.innerHTML = '<div class="shop-empty">主播还没挂商品</div>'; return; }
+    box.innerHTML = _stageShop.map(function (p) {
+      var img = stageProductImage(p.id);
+      return '<div class="shop-row">' +
+        '<div class="shop-thumb">' + (img ? '<img src="' + esc2(img) + '" alt="">' : '') + '</div>' +
+        '<div class="shop-info"><div class="shop-name">' + esc2(p.name) + '</div>' +
+        '<div class="shop-meta">' + esc2(p.cat || "商品") + ' · 库存 ' + (p.stock || 0) + '</div></div>' +
+        '<div class="shop-buy"><div class="shop-price">¥' + (p.price || 0) + '</div>' +
+        '<button class="shop-buy-btn" data-id="' + esc2(p.id) + '">购买</button></div></div>';
+    }).join("");
+  }
+  function toggleShop(force) {
+    var el = document.getElementById("lsShop");
+    if (!el) return;
+    var on = (force === undefined) ? !el.classList.contains("on") : !!force;
+    el.classList.toggle("on", on);
+    if (on && !_stageShop.length) loadStageShop((_liveNowRoom && _liveNowRoom.id) || _liveNowRoomId);
+  }
+  function buyFromStage(pid) {
+    if (!curPhone()) { showToast("请先到「我的」登录会员后再下单"); return; }
+    var cp = document.getElementById("custPage");
+    if (cp) cp.classList.add("over-stage");   // 购买弹层要盖在直播大屏之上
+    openBuy(pid, (_liveNowRoom && _liveNowRoom.id) || _liveNowRoomId || null);
+  }
+  /* 铺满 / 完整 切换 */
+  function toggleStageFit() {
+    var stage = document.getElementById("liveStage");
+    if (!stage) return;
+    var cover = stage.classList.toggle("fit-cover");
+    var fb = document.getElementById("lsFitBtn");
+    if (fb) fb.textContent = cover ? "⤢" : "⤡";
+    showToast(cover ? "铺满（可能裁切边缘）" : "完整显示（不裁切）");
+  }
+  function syncStageInfo() {
+    var hint = document.getElementById("lsHint"), st = document.getElementById("liveStatus");
+    if (hint && st && st.textContent) hint.textContent = st.textContent;
+  }
+  function closeLiveStage() {
+    var stage = document.getElementById("liveStage"), v = document.getElementById("liveVideo");
+    var box = document.getElementById("lsDanmaku");
+    if (box) box.innerHTML = "";
+    toggleShop(false);      // 顺手收起商品抽屉
+    if (_stageTimer) { clearInterval(_stageTimer); _stageTimer = null; }
+    if (v && _stageHome && _stageHome.parent) {
+      try {
+        if (_stageHome.next && _stageHome.next.parentNode === _stageHome.parent) _stageHome.parent.insertBefore(v, _stageHome.next);
+        else _stageHome.parent.appendChild(v);
+      } catch (e) { /* 忽略移动失败 */ }
+      v.muted = true;
+      v.play().catch(function () {});
+    }
+    _stageHome = null;
+    if (stage) stage.classList.remove("on");
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  }
+  function toggleStageFullscreen() {
+    var el = document.getElementById("liveStage");
+    if (!el) return;
+    try {
+      if (document.fullscreenElement) { document.exitFullscreen(); return; }
+      if (el.requestFullscreen) {
+        var p = el.requestFullscreen();
+        if (p && p["catch"]) p["catch"](function () { showToast("当前浏览器不允许全屏"); });
+      } else { showToast("当前浏览器不支持全屏"); }
+    } catch (e) { showToast("全屏失败：" + e.message); }
+  }
+  function toggleLandscape() {
+    // 横屏仅在手机浏览器生效；桌面不支持就如实说明，不假装成功
+    try {
+      if (!screen.orientation || !screen.orientation.lock) { showToast("横屏请在手机浏览器中使用（可先全屏）"); return; }
+      var cur = (screen.orientation.type || "");
+      if (cur.indexOf("landscape") >= 0) { screen.orientation.unlock(); showToast("已退出横屏"); }
+      else {
+        var p = screen.orientation.lock("landscape");
+        if (p && p.then) p.then(function () { showToast("已切换横屏"); })["catch"](function () { showToast("请先全屏后再横屏（手机端）"); });
+        else showToast("已切换横屏");
+      }
+    } catch (e) { showToast("横屏失败：" + e.message); }
+  }
+  function toggleStageSound() {
+    var v = document.getElementById("liveVideo");
+    if (!v) return;
+    v.muted = !v.muted;
+    if (!v.muted) v.play().catch(function () {});
+    showToast(v.muted ? "已静音" : "已开启声音");
+  }
+  function toggleDanmakuVisible() {
+    var box = document.getElementById("lsDanmaku");
+    if (!box) return;
+    _dmOn = !_dmOn;
+    box.classList.toggle("dm-off", !_dmOn);
+    showToast(_dmOn ? "弹幕已开启" : "弹幕已关闭");
+  }
+
+  function startPlayback(room, slot) {
+    if (room.webrtc) { startWebRTC(room, slot || "now"); return; }
+    slot = slot || "now";
+    var vidId = slot === "modal" ? "liveVideoModal" : "liveVideo";
+    var tag = document.getElementById(slot === "modal" ? "liveUrlsModal" : "liveUrls");
+    var v = document.getElementById(vidId);
+    var note = document.getElementById(slot === "modal" ? "livePlayNoteModal" : "livePlayNote");
+    if (!tag || !v) return;
+    var data = JSON.parse(tag.textContent);
+    if (!data.hls) { if (note) note.textContent = "当前未能取得可用的播放地址。"; return; }
+    v.src = data.hls;
+    v.play().catch(function () { /* 浏览器自动播放限制，保留 controls 由用户点击 */ });
+    // 原生不支持则尝试 hls.js
+    v.addEventListener("error", function () {
+      ensureHls().then(function (Hls) {
+        if (!Hls) {
+          if (note) note.innerHTML = "当前浏览器不支持直接播放 HLS，请在支持 HLS 的客户端打开，或使用下列直链：<br>" +
+            data.all.map(function (u) { return "· " + u.protocol + "：" + esc2(u.url.split("?")[0]); }).join("<br>");
+          return;
+        }
+        var h = new Hls();
+        h.loadSource(data.hls); h.attachMedia(v); h.startLoad();
+        if (note) note.textContent = "已通过 HLS 播放器加载真实直播流。";
+      });
+    }, { once: true });
+  }
+
+  function liveRoomCard(room) {
+    var st = room.actual || {};
+    var isLive = !!(st.available && st.live);
+    var badge = isLive ? "直播中" : (room.status === "ended" ? "已结束" : (st.unconfigured ? "未接入" : STATUS_TEXT[room.status] || "未开播"));
+    var badgeCls = isLive ? "lb-live" : (room.status === "ended" ? "lb-ended" : "lb-idle");
+    return '<div class="bk-card" style="margin:0 12px 12px;cursor:pointer;" onclick="openLiveRoom(' + room.id + ')">' +
+      (room.cover ? '<div class="bk-img"><img src="' + esc2(room.cover) +
+        '" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:6px;" ' +
+        'onerror="this.parentNode.classList.add(\'ph\');this.remove();"></div>'
+        : '<div class="bk-img ph"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-4 4 3 4-5 5 6"/></svg><span>封面待上传</span></div>') +
+      '<div class="bk-info"><h3>' + esc2(room.title) + '</h3>' +
+      '<div class="slots"><span class="lb ' + badgeCls + '">' + (isLive ? "● " : "") + badge + '</span>' +
+      (room.anchorName ? '<span>主播 ' + esc2(room.anchorName) + '</span>' : "") +
+      (isLive && room.durationSec ? '<span>已播 ' + durText(room.durationSec) + '</span>' : "") + '</div>' +
+      '<div style="font-size:12px;color:#999;margin-top:4px;">' + esc2(room.intro || "暂无简介") +
+      (room.startedAt ? ' · 开播 ' + esc2(room.startedAt) : (room.scheduledAt ? ' · 计划开播 ' + esc2(room.scheduledAt) : "")) +
+      (room.endedAt ? ' · 结束 ' + esc2(room.endedAt) : "") + '</div></div></div>';
+  }
+
+  function openLiveRoom(id) {
+    fetch(liveApi("/api/live/rooms/" + id + "/public")).then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) { showToast(d.message || "读取直播间失败"); return; }
+        var room = d.room;
+        var st = room.actual || {};
+        var isLive = !!(st.available && st.live);
+        var watchWebrtc = !!room.webrtc && room.status !== "ended";
+        var html = '<h3 style="margin-bottom:8px;">' + esc2(room.title) + '</h3>';
+        if (watchWebrtc) { html += liveVideoBox(room, "modal"); }
+        else if (isLive) { html += liveVideoBox(room, "modal"); }
+        else {
+          html += '<div class="video-box" style="margin:8px 0;aspect-ratio:16/9;cursor:default;">' +
+            '<div class="ph" style="position:absolute;inset:0;background:#2b1f1f;color:#8a8a8a;">' +
+            '<svg viewBox="0 0 24 24" style="stroke:#8a8a8a;"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>' +
+            '<span>' + (st.unconfigured ? "直播服务尚未接入" : (room.status === "ended" ? "本场直播已结束" : "尚未开播，开播后可观看")) + '</span></div></div>';
+        }
+        if (room.products && room.products.length) {
+          html += '<div style="margin-top:10px;"><b style="font-size:14px;">直播商品</b></div>';
+          html += room.products.map(function (p) {
+            return '<div class="cust-row"><h3>' + esc2(p.name) +
+              '<span class="tag">' + esc2(p.cat) + '</span></h3>' +
+              '<div class="meta"><span>规格 ' + esc2(p.specs || "—") + '</span><span>库存 ' + (p.stock || 0) + '</span></div>' +
+              '<div class="meta"><span class="price">¥' + (p.price || 0) + '</span>' +
+              '<button class="btn-order-live" onclick="openBuy(\'' + esc2(p.id) + '\',\'' + room.id + '\')">下单</button></div></div>';
+          }).join("");
+        }
+        document.getElementById("custTitle").textContent = "直播间";
+        document.getElementById("custList").innerHTML = html;
+        document.getElementById("custPage").classList.add("show");
+        if (watchWebrtc) startPlayback(room, "modal");
+        else if (isLive) startPlayback(room, "modal");
+      }).catch(function () { showToast("无法连接直播服务，请确认后端已启动"); });
+  }
+
+  function refreshLive() {
+    return fetch(liveApi("/api/live/now")).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) return;
+      var tip = document.getElementById("liveCfgTip");
+      if (!d.provider || !d.provider.configured) {
+        tip.style.display = "block";
+        document.getElementById("liveCfgMiss").textContent =
+          "缺失配置：" + ((d.provider && d.provider.missing) || []).join("、");
+      } else { tip.style.display = "none"; }
+
+      var live = d.liveRoom;
+      var nowBox = document.getElementById("liveNow");
+      // 大屏打开时不要重建 video 元素（它在大屏里），否则画面会被打断
+      var stageOpen = (document.getElementById("liveStage") || {}).classList &&
+        document.getElementById("liveStage").classList.contains("on");
+      // 本地 WebRTC：优先看正在播的 WebRTC 直播间；没有在播则等待第一个未结束的 WebRTC 直播间（可提前连上信令等主播）
+      var watchRoom = (live && live.webrtc) ? live
+        : (d.rooms || []).filter(function (r) { return r.webrtc && r.status !== "ended"; })[0] || null;
+      if (watchRoom) {
+        if (!stageOpen && _liveNowRoomId !== watchRoom.id) {   // 只在切换直播间时重建 video 元素
+          nowBox.innerHTML = liveVideoBox(watchRoom, "now");
+          _liveNowRoomId = watchRoom.id;
+        }
+        _liveNowRoom = watchRoom;
+        if (document.getElementById("liveVideo")) startWebRTC(watchRoom, "now");
+      } else if (_liveNowRoomId !== null && !stageOpen) {
+        if (_liveVC.now) { try { _liveVC.now.stop(); } catch (e) {} _liveVC.now = null; }
+        _liveNowRoomId = null;
+        _liveNowRoom = null;
+        nowBox.innerHTML = '<div class="video-box" style="margin:8px 12px 4px;aspect-ratio:16/9;cursor:default;">' +
+          '<div class="ph" style="position:absolute;inset:0;background:#2b1f1f;color:#8a8a8a;">' +
+          '<svg viewBox="0 0 24 24" style="stroke:#8a8a8a;"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>' +
+          '<span>当前没有正在进行的直播</span></div></div>' +
+          '<p style="padding:8px 14px 14px;font-size:12.5px;color:#999;">开播后此处自动显示真实直播画面。</p>';
+      }
+      var rooms = d.rooms || [];
+      document.getElementById("liveRooms").innerHTML = rooms.length
+        ? rooms.map(liveRoomCard).join("")
+        : '<div class="cust-empty" style="padding:16px 12px;">暂无直播间</div>';
+      var past = rooms.filter(function (r) { return r.status === "ended"; });
+      document.getElementById("livePast").innerHTML = past.length
+        ? past.map(liveRoomCard).join("")
+        : '<div class="cust-empty" style="padding:20px 12px;">暂无历史直播</div>';
+    }).catch(function () { /* 后端未启动时保持静态占位，不伪造 */ });
+  }
+
+  // ===== 会员档案（浏览/搜索/切换全部会员） =====
+  function memberRowHTML(m) {
+    var active = (window.CUSTOMER && m.phone === window.CUSTOMER.phone);
+    var levelTag = m.level ? '<span class="tag">' + escapeHtml(m.level) + '</span>' : "";
+    var cardTag = (m.cards && m.cards.length) ? '<span class="tag" style="background:#efe7d8;color:#8a6d3b;">' + m.cards.length + ' 卡</span>' : "";
+    return '<div class="cust-row" onclick="selectMember(\'' + String(m.phone).replace(/'/g, "") + '\')" style="cursor:pointer;' + (active ? 'box-shadow:0 0 0 1px var(--red);' : '') + '">' +
+      '<h3>' + escapeHtml(m.name || "未命名") + (active ? ' <span style="font-size:11px;color:var(--red);">（当前）</span>' : '') + levelTag + cardTag +
+      '</h3><div class="meta"><span>' + escapeHtml(m.phone || "") + '</span><span>余额 ¥' + (m.balance || 0) + '</span></div>' +
+      '<div class="meta"><span>积分 ' + (m.points || 0) + '</span><span class="price">' + escapeHtml(m.joinTime || "") + '</span></div></div>';
+  }
+  function renderMemberList() {
+    var kw = (document.getElementById("memberSearch").value || "").trim();
+    var list = window.CUSTOMERS || [];
+    if (kw) {
+      list = list.filter(function (m) {
+        return (m.name || "").indexOf(kw) >= 0 || (m.phone || "").indexOf(kw) >= 0;
+      });
+    }
+    list = list.slice(0, 200);
+    document.getElementById("memberList").innerHTML = list.length
+      ? list.map(memberRowHTML).join("")
+      : '<div class="cust-empty">未找到匹配会员</div>';
+  }
+  function openMemberPage() {
+    renderMemberList();
+    document.getElementById("memberPage").classList.add("show");
+  }
+  function closeMemberPage() { document.getElementById("memberPage").classList.remove("show"); }
+  function selectMember(phone) {
+    var m = (window.CUSTOMERS || []).filter(function (x) { return x.phone === phone; })[0];
+    if (!m) return;
+    window.CUSTOMER = Object.assign({}, m, { orders: [], coupons: [], messages: [], pointsLog: [] });
+    // 关键：必须同步 MY_PHONE + localStorage，否则卡项/优惠券/物流会误判为「未登录」
+    if (typeof applyMember === "function") applyMember(m);
+    else { MY_PHONE = m.phone || ""; try { localStorage.setItem("yyt_my_phone", MY_PHONE); } catch (e) {} }
+    renderStats();
+    if (!document.getElementById("custPage").classList.contains("show")) {
+      document.getElementById("custList").innerHTML =
+        '<div style="padding:16px;font-size:13px;color:#666;line-height:1.8;">已登录会员：<b>' + escapeHtml(m.name || "") +
+        '</b><br>手机号 ' + escapeHtml(m.phone || "") + '<br>余额 ¥' + (m.balance || 0) + ' · 积分 ' + (m.points || 0) + '</div>';
+      document.getElementById("custTitle").textContent = "会员已登录";
+      document.getElementById("custPage").classList.add("show");
+    }
+    closeMemberPage();
+    showToast("已登录：" + (m.name || "会员"));
+  }
+  renderStats();
+  // 先读后端环境配置（server/.env 里的 API_BASE_URL、支付是否 Mock），再拉业务数据
+  loadAppConfig().then(function (changed) {
+    if (changed && typeof syncProductsFromServer === "function") syncProductsFromServer();
+    refreshLive();                                // 首屏拉取直播真实状态
+  });
+  setInterval(refreshLive, 15000);                // 每 15s 刷新，保持与实际直播同步
+</script>
+</body>
+</html>
